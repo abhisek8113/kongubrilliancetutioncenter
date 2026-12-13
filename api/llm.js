@@ -16,7 +16,23 @@
 // Response (200):   { text, provider, model, vision? }
 // Response (5xx):   { error, tried:[{provider,error}] }
 
+// MODE ROUTING (request field "mode"):
+//   paper -> Perplexity first (PERPLEXITY_API_KEY, model PERPLEXITY_MODEL, default sonar-pro)
+//   teach -> OpenAI/ChatGPT first (OPENAI_API_KEY)
+//   think -> Claude first (ANTHROPIC_API_KEY, model ANTHROPIC_MODEL, default claude-sonnet-5-5)
+// If the preferred provider fails or has no key, the others are tried automatically.
+const MODE_ORDER = { paper: ['perplexity','anthropic','openai'], teach: ['openai','anthropic','perplexity'], think: ['anthropic','openai','perplexity'] };
+
 const PROVIDERS = [
+  {
+    id: 'perplexity', keyEnv: 'PERPLEXITY_API_KEY', kind: 'openai', noJson: true,
+    url: 'https://api.perplexity.ai/chat/completions',
+    models: () => [process.env.PERPLEXITY_MODEL, 'sonar-pro', 'sonar'].filter(Boolean),
+  },
+  {
+    id: 'anthropic', keyEnv: 'ANTHROPIC_API_KEY', kind: 'anthropic',
+    models: () => [process.env.ANTHROPIC_MODEL, 'claude-sonnet-5-5', 'claude-haiku-5-5'].filter(Boolean),
+  },
   {
     id: 'groq', keyEnv: 'GROQ_API_KEY', kind: 'openai',
     url: 'https://api.groq.com/openai/v1/chat/completions',
@@ -41,7 +57,7 @@ const PROVIDERS = [
 
 async function callOpenAI(p, key, model, messages, temperature, json) {
   const body = { model, temperature: temperature ?? 0.4, messages };
-  if (json) body.response_format = { type: 'json_object' };
+  if (json && !p.noJson) body.response_format = { type: 'json_object' };
   const r = await fetch(p.url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
@@ -52,6 +68,25 @@ async function callOpenAI(p, key, model, messages, temperature, json) {
   const data = JSON.parse(raw);
   const text = data?.choices?.[0]?.message?.content;
   if (!text) throw new Error(p.id + '/' + model + ' returned no content');
+  return text;
+}
+
+async function callAnthropic(key, model, messages, temperature, json) {
+  let sys = messages.filter(m => m.role === 'system').map(m => m.content).join('\n');
+  if (json) sys += '\nRespond with valid JSON only.';
+  const msgs = messages.filter(m => m.role !== 'system').map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }));
+  const body = { model, max_tokens: 4096, temperature: temperature ?? 0.4, messages: msgs };
+  if (sys) body.system = sys;
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify(body),
+  });
+  const raw = await r.text();
+  if (!r.ok) { const e = new Error('anthropic/' + model + ' ' + r.status + ' ' + raw.slice(0, 140)); e.status = r.status; throw e; }
+  const data = JSON.parse(raw);
+  const text = (data?.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+  if (!text) throw new Error('anthropic/' + model + ' returned no content');
   return text;
 }
 
@@ -121,7 +156,7 @@ export default async function handler(req, res) {
 
   let payload = req.body;
   if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch { payload = {}; } }
-  const { messages, temperature, json, image } = payload || {};
+  const { messages, temperature, json, image, mode } = payload || {};
   if (!Array.isArray(messages) || !messages.length) return res.status(400).json({ error: 'messages[] required' });
 
   // ---- VISION request: route to a multimodal model ----
@@ -133,7 +168,13 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Vision needs a GEMINI_API_KEY (free) or OPENAI_API_KEY in Vercel env vars.', tried: vtried });
   }
 
-  const active = PROVIDERS.filter(p => process.env[p.keyEnv]);
+  let active = PROVIDERS.filter(p => process.env[p.keyEnv]);
+  const order = MODE_ORDER[mode];
+  if (order) active = active.slice().sort((a, b) => {
+    const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  else active = active.filter(p => p.id !== 'perplexity' && p.id !== 'anthropic').concat(active.filter(p => p.id === 'perplexity' || p.id === 'anthropic'));
   if (!active.length) return res.status(503).json({ error: 'No AI provider configured. Add GROQ_API_KEY in Vercel env vars.', tried: [] });
 
   const tried = [];
@@ -143,8 +184,10 @@ export default async function handler(req, res) {
       try {
         const text = p.kind === 'gemini'
           ? await callGemini(p, key, model, messages, temperature)
+          : p.kind === 'anthropic'
+          ? await callAnthropic(key, model, messages, temperature, json)
           : await callOpenAI(p, key, model, messages, temperature, json);
-        return res.status(200).json({ text, provider: p.id, model });
+        return res.status(200).json({ text, provider: p.id, model, mode: mode || null });
       } catch (e) {
         tried.push({ provider: p.id, model, error: String(e.message || e).slice(0, 180) });
         // model_not_found → try next model; other errors → also try next, then next provider
