@@ -236,7 +236,7 @@ function showTab(k){stopVoice();curTab=k;[...$("tabbar").children].forEach(b=>b.
 
 /* ================== SHARED: generator + evaluator engines ================== */
 async function askAI(messages,{temperature=0.4,json=true}={}){
-  const r=await fetch('/api/llm',{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,temperature,json})});
+  const r=await fetch('/api/llm',{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,temperature,json,mode:'think'})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("AI "+r.status));return j.text;}
 const parseJSON=t=>{t=String(t).replace(/```json|```/g,"").trim();const a=t.indexOf("{"),b=t.lastIndexOf("}");return JSON.parse(a>=0?t.slice(a,b+1):t);};
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
