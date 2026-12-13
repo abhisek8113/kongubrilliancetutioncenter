@@ -21,7 +21,8 @@
 //   teach -> OpenAI/ChatGPT first (OPENAI_API_KEY)
 //   think -> Claude first (ANTHROPIC_API_KEY, model ANTHROPIC_MODEL, default claude-sonnet-5-5)
 // If the preferred provider fails or has no key, the others are tried automatically.
-const MODE_ORDER = { paper: ['perplexity','anthropic','openai'], teach: ['openai','anthropic','perplexity'], think: ['anthropic','openai','perplexity'] };
+// FREE routing: paper -> Gemini (Google, free) ; teach -> Groq GPT-OSS (ChatGPT-style, free) ; think -> Groq/OpenRouter reasoning models (free)
+const MODE_ORDER = { paper: ['gemini','groq','openrouter','perplexity','anthropic','openai'], teach: ['groq','gemini','openrouter','openai','anthropic','perplexity'], think: ['groqthink','openrouter','gemini','groq','anthropic','openai','perplexity'] };
 
 const PROVIDERS = [
   {
@@ -34,6 +35,11 @@ const PROVIDERS = [
     models: () => [process.env.ANTHROPIC_MODEL, 'claude-sonnet-5-5', 'claude-haiku-5-5'].filter(Boolean),
   },
   {
+    id: 'groqthink', keyEnv: 'GROQ_API_KEY', kind: 'openai', modeOnly: true,
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    models: () => [process.env.GROQ_THINK_MODEL, 'qwen/qwen3-32b', 'deepseek-r1-distill-llama-70b', 'openai/gpt-oss-120b'].filter(Boolean),
+  },
+  {
     id: 'groq', keyEnv: 'GROQ_API_KEY', kind: 'openai',
     url: 'https://api.groq.com/openai/v1/chat/completions',
     models: () => [process.env.GROQ_MODEL, 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile',
@@ -41,12 +47,12 @@ const PROVIDERS = [
   },
   {
     id: 'gemini', keyEnv: 'GEMINI_API_KEY', kind: 'gemini',
-    models: () => [process.env.GEMINI_MODEL, 'gemini-1.5-flash', 'gemini-1.5-flash-8b'].filter(Boolean),
+    models: () => [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'].filter(Boolean),
   },
   {
     id: 'openrouter', keyEnv: 'OPENROUTER_API_KEY', kind: 'openai',
     url: 'https://openrouter.ai/api/v1/chat/completions',
-    models: () => [process.env.OPENROUTER_MODEL, 'meta-llama/llama-3.3-70b-instruct'].filter(Boolean),
+    models: () => [process.env.OPENROUTER_MODEL, 'deepseek/deepseek-r1:free', 'meta-llama/llama-3.3-70b-instruct:free', 'meta-llama/llama-3.3-70b-instruct'].filter(Boolean),
   },
   {
     id: 'openai', keyEnv: 'OPENAI_API_KEY', kind: 'openai',
@@ -168,7 +174,7 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Vision needs a GEMINI_API_KEY (free) or OPENAI_API_KEY in Vercel env vars.', tried: vtried });
   }
 
-  let active = PROVIDERS.filter(p => process.env[p.keyEnv]);
+  let active = PROVIDERS.filter(p => process.env[p.keyEnv] && (!p.modeOnly || mode === 'think'));
   const order = MODE_ORDER[mode];
   if (order) active = active.slice().sort((a, b) => {
     const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
@@ -182,11 +188,13 @@ export default async function handler(req, res) {
     const key = process.env[p.keyEnv];
     for (const model of p.models()) {
       try {
-        const text = p.kind === 'gemini'
+        let text = p.kind === 'gemini'
           ? await callGemini(p, key, model, messages, temperature)
           : p.kind === 'anthropic'
           ? await callAnthropic(key, model, messages, temperature, json)
           : await callOpenAI(p, key, model, messages, temperature, json);
+        text = String(text).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+        if (!text) throw new Error(p.id + '/' + model + ' empty after reasoning');
         return res.status(200).json({ text, provider: p.id, model, mode: mode || null });
       } catch (e) {
         tried.push({ provider: p.id, model, error: String(e.message || e).slice(0, 180) });
