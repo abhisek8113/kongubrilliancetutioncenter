@@ -17,8 +17,11 @@
   function key(){return "kbsyl_"+[].slice.call(arguments).join("|").toLowerCase();}
   function cget(k){try{var v=JSON.parse(localStorage.getItem(k));if(v&&Date.now()-v.t<30*864e5)return v.d;}catch(e){}return null;}
   function cset(k,d){try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d:d}));}catch(e){}}
-  function parse(t){t=String(t).replace(/\x60{3}(json)?/g,"").trim();var a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf("}"),t.lastIndexOf("]"));return JSON.parse(t.slice(a,b+1));}
-  async function ask(prompt){
+  function parse(t){t=String(t).replace(/\x60{3}(json)?/g,"").trim();var a=t.indexOf("{");if(a<0)throw new Error("No JSON in AI reply");
+    for(var e=t.length;e>a;e=t.lastIndexOf("}",e-1)){var end=t.lastIndexOf("}",e);if(end<=a)break;try{return JSON.parse(t.slice(a,end+1));}catch(x){}e=end;}
+    throw new Error("Could not read AI reply");}
+  async function ask(prompt){try{return await ask1(prompt);}catch(e){await new Promise(function(r){setTimeout(r,2500)});return ask1(prompt);}}
+  async function ask1(prompt){
     var r=await fetch("/api/llm",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ground:true,temperature:0.1,json:false,mode:"paper",
       messages:[{role:"system",content:"You are a meticulous Indian school-syllabus researcher. Use web search to check the OFFICIAL current textbook. Never guess. Reply with JSON only."},{role:"user",content:prompt}]})});
     var j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.error||("AI "+r.status));return {data:parse(j.text),grounded:!!j.grounded};
