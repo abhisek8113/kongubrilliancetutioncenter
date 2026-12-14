@@ -70,6 +70,7 @@ async function callOpenAI(p, key, model, messages, temperature, json) {
   const body = { model, temperature: temperature ?? 0.4, messages };
   if (json && !p.noJson) body.response_format = { type: 'json_object' };
   const r = await fetch(p.url, {
+    signal: AbortSignal.timeout(p.groundOnly ? 25000 : 55000),
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
     body: JSON.stringify(body),
@@ -110,7 +111,7 @@ async function callGemini(p, key, model, messages, temperature, ground) {
   const body = { contents, generationConfig: { temperature: temperature ?? 0.4 } };
   if (sys) body.systemInstruction = { parts: [{ text: sys }] };
   if (ground) body.tools = [{ google_search: {} }];
-  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(ground ? 28000 : 55000) });
   const raw = await r.text();
   if (!r.ok) { const e = new Error('gemini/' + model + ' ' + r.status + ' ' + raw.slice(0, 140)); e.status = r.status; throw e; }
   const data = JSON.parse(raw);
@@ -192,7 +193,8 @@ export default async function handler(req, res) {
   const tried = [];
   for (const p of active) {
     const key = process.env[p.keyEnv];
-    for (const model of p.models()) {
+    const mlist = ground && p.id === 'gemini' ? ['gemini-2.5-flash-lite', 'gemini-2.5-flash'] : p.models();
+    for (const model of mlist) {
       try {
         let text = p.kind === 'gemini'
           ? await callGemini(p, key, model, messages, temperature, ground && !model.startsWith('gemini-1'))
