@@ -28,7 +28,9 @@ export default async function handler(req, res) {
   if (!URL || !SVC) return res.status(503).json({ error: 'Server not configured: add SUPABASE_URL and SUPABASE_SERVICE_ROLE in Vercel env vars.' });
 
   let p = req.body; if (typeof p === 'string') { try { p = JSON.parse(p); } catch { p = {}; } }
-  const { access_token, email, password, full_name, role, board, class: cls } = p || {};
+  const { access_token, email, password, full_name, role, board, class: cls, features } = p || {};
+  const FEATS = ['learn', 'qpaper', 'oexam', 'ldash', 'studio'];
+  const feats = Array.isArray(features) ? features.filter(f => FEATS.includes(f)) : null;
   if (!access_token) return res.status(401).json({ error: 'Missing session token.' });
   if (!email || !password) return res.status(400).json({ error: 'email and password are required.' });
   const validRole = ['student', 'evaluator', 'admin'].includes(role) ? role : 'student';
@@ -39,7 +41,8 @@ export default async function handler(req, res) {
   const caller = await who.json();
   const prof = await sb('/rest/v1/profiles?select=role&id=eq.' + caller.id);
   const callerRole = Array.isArray(prof.body) && prof.body[0] && prof.body[0].role;
-  if (callerRole !== 'admin') return res.status(403).json({ error: 'Only an admin can create accounts.' });
+  const OWNER = (process.env.OWNER_EMAIL || 'abhisekmurugesan@gmail.com').toLowerCase();
+  if (callerRole !== 'admin' || String(caller.email || '').toLowerCase() !== OWNER) return res.status(403).json({ error: 'Only the owner can create accounts.' });
 
   // 2) Create the auth user (auto-confirmed so they can log in immediately)
   const created = await sb('/auth/v1/admin/users', {
@@ -53,7 +56,7 @@ export default async function handler(req, res) {
   await sb('/rest/v1/profiles?id=eq.' + newId, {
     method: 'PATCH',
     headers: { Prefer: 'return=minimal' },
-    body: JSON.stringify({ role: validRole, full_name: full_name || email, board: board || null, class: cls || null }),
+    body: JSON.stringify({ role: validRole, full_name: full_name || email, board: board || null, class: cls || null, features: validRole === 'admin' ? null : feats }),
   });
 
   return res.status(200).json({ ok: true, id: newId, role: validRole });
