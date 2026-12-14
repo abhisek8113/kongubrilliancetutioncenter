@@ -25,7 +25,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{font-family:Arial,Helvetica,sans-serif;margin:0;color:var(--ink);line-height:1.7;background:var(--bg)}
-header{background:var(--navy);color:#fff;padding:20px 40px;text-align:center}
+header{background:linear-gradient(135deg,#0d1559,#1a237e 55%,#283593);color:#fff;padding:20px 40px;text-align:center}
 header h1{margin:0;font-size:2em}
 header p{margin:5px 0 0;font-size:1.1em;color:#c5cae9}
 nav{background:var(--navy);padding:10px 20px;text-align:center;flex-wrap:wrap;display:flex;justify-content:center;gap:12px}
@@ -188,7 +188,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="mtabs" role="tablist">
 <button class="mtab" id="mtab-gen" role="tab" aria-selected="true" onclick="switchMain('gen')">📝 Generate</button>
 <button class="mtab" id="mtab-eval" role="tab" aria-selected="false" onclick="switchMain('eval')">✓ Evaluate</button>
+<button class="mtab" id="mtab-study" role="tab" aria-selected="false" onclick="switchMain('study')">📚 Study Material</button>
 <button class="mtab" id="mtab-hist" role="tab" aria-selected="false" onclick="switchMain('hist')">🕘 History</button>
+</div>
+
+<!-- ===== STUDY MATERIAL ===== -->
+<div class="app" id="view-study" hidden>
+  <aside class="card rail">
+    <h3>Create study material</h3>
+    <p class="sub">Subject → Class → Chapter → material type.</p>
+    <div class="two"><div class="field"><label>Subject</label><input id="stSubj" list="subjlist" placeholder="e.g. Physics"></div>
+    <div class="field"><label>Class</label><input id="stCls" list="clslist" placeholder="e.g. Class 10"></div></div>
+    <div class="field"><label>Board</label><select id="stBoard"><option>CBSE</option><option>ICSE</option><option>State Board</option></select></div>
+    <div class="field"><label>Chapter / topic</label><input id="stTopic" placeholder="e.g. Light – Reflection and Refraction"></div>
+    <div class="field"><label>Material type</label><select id="stType">
+      <option>Complete chapter notes</option><option>Formula &amp; key-points sheet</option><option>One-page quick revision</option>
+      <option>Solved examples (step-by-step)</option><option>Practice worksheet with answers</option><option>Board-exam important questions</option>
+      <option>Mind-map outline</option></select></div>
+    <div class="field"><label>Level</label><select id="stLevel"><option>Standard</option><option selected>Board exam (centum)</option><option>Advanced (HOTS / Olympiad)</option></select></div>
+    <div class="field"><label>Language</label><select id="stLang"><option>English</option><option>English + Tamil explanations</option></select></div>
+    <button class="gen-btn" id="stGo" style="width:100%;margin-top:10px;padding:14px;border:none;border-radius:10px;background:var(--gold);color:var(--navy);font-weight:700;font-size:1em;cursor:pointer">Create study material ↦</button>
+    <div id="stMsg" style="margin-top:8px;font-size:.85em;color:var(--good)"></div>
+  </aside>
+  <section class="card">
+    <div class="out-head"><h3 id="stTitle">Nothing created yet</h3>
+      <div class="tools" id="stTools" hidden><button class="print-btn" id="stWord">⬇ Word</button><button class="print-btn" onclick="window.print()">🖨 PDF</button></div></div>
+    <div id="stOut" class="paper" style="padding:6px 4px"><div class="empty"><span class="big">Ready.</span>Pick a chapter and material type — notes, formula sheets, solved examples, worksheets and important questions are written to your board syllabus.</div></div>
+  </section>
 </div>
 
 <!-- ===== GENERATE ===== -->
@@ -207,7 +233,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="field"><label>Date</label><input type="date" id="examDate"></div></div>
       <div class="two"><div class="field"><label>Total marks</label><input type="number" id="marks" value="40" min="5"></div>
         <div class="field"><label>Duration</label><input type="text" id="dur" value="1½ hrs"></div></div>
-      <div class="field"><label>Difficulty</label><select id="diff"><option>Easy</option><option selected>Moderate</option><option>Hard</option></select></div>
+      <div class="field"><label>Difficulty</label><select id="diff"><option>Easy</option><option>Moderate</option><option>Hard</option><option selected>Tough (Board exam level)</option><option>Very Tough (HOTS / Olympiad)</option></select></div>
     </div></details>
 
     <details class="acc" open><summary>Question types &amp; count</summary><div class="inner">
@@ -323,8 +349,41 @@ let SITE_AI=false;
 }catch(e){setBadge("AI: offline only",false);}})();
 function setBadge(t,on){const b=$("aiBadge");b.textContent="🤖 "+t;b.className="ai-badge "+(on?"on":"off");}
 
+/* ---------- study material ---------- */
+function mdToHtml(md){const e=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const inl=s=>e(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/`(.+?)`/g,"<code>$1</code>");
+  let h="",inL=false,inO=false,inT=false;const close=()=>{if(inL){h+="</ul>";inL=false}if(inO){h+="</ol>";inO=false}if(inT){h+="</table>";inT=false}};
+  for(const raw of String(md).split("\n")){const l=raw.trimEnd();let m;
+    if(/^\s*\|/.test(l)){if(/^\s*\|[\s:|-]+\|\s*$/.test(l))continue;if(!inT){close();h+='<table style="border-collapse:collapse;width:100%;margin:8px 0">';inT=true}
+      h+="<tr>"+l.trim().replace(/^\||\|$/g,"").split("|").map(c=>'<td style="border:1px solid #c5cae9;padding:6px 8px">'+inl(c.trim())+"</td>").join("")+"</tr>";continue}
+    if(m=l.match(/^(#{1,4})\s+(.*)/)){close();const n=m[1].length+1;h+="<h"+n+' style="color:#1a237e;margin:16px 0 6px">'+inl(m[2])+"</h"+n+">";continue}
+    if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(!inL){close();h+="<ul>";inL=true}h+="<li>"+inl(m[1])+"</li>";continue}
+    if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(!inO){close();h+="<ol>";inO=true}h+="<li>"+inl(m[1])+"</li>";continue}
+    if(/^\s*(---|\*\*\*)\s*$/.test(l)){close();h+="<hr>";continue}
+    if(!l.trim()){close();continue}close();h+="<p>"+inl(l)+"</p>";}
+  close();return h;}
+let STUDY=null;
+$("stGo").onclick=async()=>{const s=$("stSubj").value.trim(),c=$("stCls").value.trim(),tp=$("stTopic").value.trim();
+  if(!s||!c||!tp){$("stMsg").style.color="var(--bad)";$("stMsg").textContent="Enter subject, class and chapter.";return;}
+  const type=$("stType").value,lvl=$("stLevel").value,b=$("stBoard").value,lang=$("stLang").value;
+  $("stMsg").style.color="var(--ink)";$("stMsg").textContent="Writing your study material… (20–40 s)";$("stGo").disabled=true;
+  const usr="Create "+type+" for "+b+" "+c+" "+s+", chapter/topic: \""+tp+"\". Level: "+lvl+". Language: "+lang+". "
+   +"Follow the latest official "+b+" syllabus for this class exactly. Be 100% factually accurate; verify every formula, value and worked answer. "
+   +"Structure with clear headings (#, ##), bullet points, numbered steps, bold key terms, and markdown tables where useful (e.g. formulas, comparisons). "
+   +"Include: learning objectives, core concepts explained simply with real-life examples, all key definitions/formulas, common mistakes students make, and board-exam tips. "
+   +"For worksheets / important questions give questions graded easy→hard (include HOTS & case-based) followed by a full answer key with steps. "
+   +"Write maths in plain Unicode (x², √, π, θ, ≤, ×) — never LaTeX. Output markdown only, no preamble.";
+  try{const txt=await askAI([{role:"system",content:"You are an award-winning Indian school teacher and textbook author who writes crisp, exam-focused, accurate study material that helps students score centum."},{role:"user",content:usr}],{temperature:0.3,json:false});
+    STUDY={title:s+" — "+c+" · "+tp,type,html:mdToHtml(txt)};
+    $("stTitle").textContent=type;$("stOut").innerHTML='<div style="text-align:center;border-bottom:2px solid #1a237e;margin-bottom:10px"><h2 style="color:#1a237e;margin:0">Kongu Brilliance Tuition Centre</h2><div>'+STUDY.title.replace(/</g,"&lt;")+'</div></div>'+STUDY.html;
+    $("stTools").hidden=false;$("stMsg").style.color="var(--good)";$("stMsg").textContent="Done. Download as Word or PDF.";
+  }catch(e){$("stMsg").style.color="var(--bad)";$("stMsg").textContent="Could not create: "+e.message;}
+  $("stGo").disabled=false;};
+$("stWord").onclick=()=>{if(!STUDY)return;const html='<html><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial}h2,h3,h4{color:#1a237e}td{border:1px solid #999;padding:4px}</style></head><body>'+$("stOut").innerHTML+'</body></html>';
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff",html],{type:"application/msword"}));a.download=(STUDY.title.replace(/[^\w ]+/g,"").slice(0,60)||"study-material")+".doc";a.click();};
+
 /* ---------- tabs ---------- */
-function switchMain(v){["gen","eval","hist"].forEach(k=>{$("view-"+k).hidden=k!==v;$("mtab-"+k).setAttribute("aria-selected",k===v);});
+function switchMain(v){["gen","eval","study","hist"].forEach(k=>{$("view-"+k).hidden=k!==v;$("mtab-"+k).setAttribute("aria-selected",k===v);});
   if(v==="hist")renderHistory();window.scrollTo({top:0,behavior:"smooth"});}
 
 /* ---------- chips ---------- */
@@ -455,7 +514,7 @@ async function genOnline(cfg){
   const typeList=cfg.types.map(x=>x.n+" "+x.t).join(", ");
   const usr=`Create an exam question paper. Subject: ${cfg.subject}. Class: ${cfg.cls}. Board: ${cfg.board||"general"}. Difficulty: ${cfg.diff}. Sections (type:count): ${typeList}. `
     +(cfg.src?`Base ALL questions strictly on this material:\n"""\n${cfg.src.slice(0,7000)}\n"""`:`Use the standard ${cfg.board||""} curriculum for the subject and class.`)
-    +` QUALITY RULES (very important): Follow the official ${cfg.board||"CBSE"} ${cfg.cls} syllabus and board exam pattern exactly. Spread questions across different chapters/topics (no repeats). Every question must be factually correct, clear, unambiguous and solvable at this class level. For MCQs give exactly 4 options with ONE correct answer and plausible distractors; double-check the answer by solving it yourself before writing it. Mix difficulty: 30% easy, 50% medium, 20% higher-order/application (competency-based, real-life context). Write maths in plain Unicode (x², √2, π, ½, ≤, ×, ÷, θ) — never LaTeX or $ signs. Use professional exam language like a real board paper.`+` Return JSON {"secs":[{"t":"mcq|fill|tf|short|long","items":[{"q":"","opts":["a) ..","b) .."],"ans":"","key":["kw"],"model":"","marks":1}]}]}. opts ONLY for mcq. ans=correct answer. key=list of expected key points for grading. model=ideal answer for short/long. marks: mcq/fill/tf=1, short=3, long=5.`;
+    +` QUALITY RULES (very important): Follow the official ${cfg.board||"CBSE"} ${cfg.cls} syllabus and board exam pattern exactly. Spread questions across different chapters/topics (no repeats). Every question must be factually correct, clear, unambiguous and solvable at this class level. For MCQs give exactly 4 options with ONE correct answer and plausible distractors; double-check the answer by solving it yourself before writing it. Mix difficulty: 30% easy, 50% medium, 20% higher-order/application (competency-based, real-life context). Write maths in plain Unicode (x², √2, π, ½, ≤, ×, ÷, θ) — never LaTeX or $ signs. Use professional exam language like a real board paper. If difficulty is Tough or Very Tough: make most questions multi-step, application/case-based and higher-order (analyse, prove, derive, reason), similar to the hardest board/Olympiad questions — no direct textbook recall. Also return "instr": an array of 5–8 official-style General Instructions for this board paper (sections, marks, internal choice, no calculator, etc.).`+` Return JSON {"instr":["..."],"secs":[{"t":"mcq|fill|tf|short|long","items":[{"q":"","opts":["a) ..","b) .."],"ans":"","key":["kw"],"model":"","marks":1}]}]}. opts ONLY for mcq. ans=correct answer. key=list of expected key points for grading. model=ideal answer for short/long. marks: mcq/fill/tf=1, short=3, long=5.`;
   const txt=await askAI([{role:"system",content:"You are a senior CBSE/ICSE/Tamil Nadu State Board question-paper setter and subject expert with 20 years of experience. You write accurate, well-balanced, board-standard papers and verify every answer. Return STRICT JSON only, no prose."},{role:"user",content:usr}],{temperature:0.3});
   const data=parseJSON(txt);return {...cfg,...data,_provider:"AI"};
 }
