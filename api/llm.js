@@ -35,6 +35,11 @@ const PROVIDERS = [
     models: () => [process.env.ANTHROPIC_MODEL, 'claude-sonnet-5-5', 'claude-haiku-5-5'].filter(Boolean),
   },
   {
+    id: 'groqsearch', keyEnv: 'GROQ_API_KEY', kind: 'openai', groundOnly: true, noJson: true,
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    models: () => ['groq/compound', 'groq/compound-mini'],
+  },
+  {
     id: 'groqthink', keyEnv: 'GROQ_API_KEY', kind: 'openai', modeOnly: true,
     url: 'https://api.groq.com/openai/v1/chat/completions',
     models: () => [process.env.GROQ_THINK_MODEL, 'qwen/qwen3-32b', 'deepseek-r1-distill-llama-70b', 'openai/gpt-oss-120b'].filter(Boolean),
@@ -47,7 +52,7 @@ const PROVIDERS = [
   },
   {
     id: 'gemini', keyEnv: 'GEMINI_API_KEY', kind: 'gemini',
-    models: () => [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'].filter(Boolean),
+    models: () => [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'].filter(Boolean),
   },
   {
     id: 'openrouter', keyEnv: 'OPENROUTER_API_KEY', kind: 'openai',
@@ -170,13 +175,13 @@ export default async function handler(req, res) {
   if (image) {
     const vtried = [];
     const gk = process.env.GEMINI_API_KEY, ok = process.env.OPENAI_API_KEY;
-    if (gk) { try { const text = await callGeminiVision(gk, 'gemini-1.5-flash', messages, image, temperature); return res.status(200).json({ text, provider: 'gemini', model: 'gemini-1.5-flash', vision: true }); } catch (e) { vtried.push({ provider: 'gemini', error: String(e.message || e).slice(0, 180) }); } }
+    if (gk) { try { const text = await callGeminiVision(gk, 'gemini-2.5-flash', messages, image, temperature); return res.status(200).json({ text, provider: 'gemini', model: 'gemini-2.5-flash', vision: true }); } catch (e) { vtried.push({ provider: 'gemini', error: String(e.message || e).slice(0, 180) }); } }
     if (ok) { try { const text = await callOpenAIVision('https://api.openai.com/v1/chat/completions', ok, 'gpt-4o-mini', messages, image, temperature, json); return res.status(200).json({ text, provider: 'openai', model: 'gpt-4o-mini', vision: true }); } catch (e) { vtried.push({ provider: 'openai', error: String(e.message || e).slice(0, 180) }); } }
     return res.status(503).json({ error: 'Vision needs a GEMINI_API_KEY (free) or OPENAI_API_KEY in Vercel env vars.', tried: vtried });
   }
 
-  let active = PROVIDERS.filter(p => process.env[p.keyEnv] && (!p.modeOnly || mode === 'think'));
-  const order = ground ? ['gemini', 'groq', 'openrouter'] : MODE_ORDER[mode];
+  let active = PROVIDERS.filter(p => process.env[p.keyEnv] && (!p.modeOnly || mode === 'think') && (!p.groundOnly || ground));
+  const order = ground ? ['gemini', 'groqsearch', 'groq', 'openrouter'] : MODE_ORDER[mode];
   if (order) active = active.slice().sort((a, b) => {
     const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
@@ -190,13 +195,13 @@ export default async function handler(req, res) {
     for (const model of p.models()) {
       try {
         let text = p.kind === 'gemini'
-          ? await callGemini(p, key, model, messages, temperature, ground && model.startsWith('gemini-2'))
+          ? await callGemini(p, key, model, messages, temperature, ground && !model.startsWith('gemini-1'))
           : p.kind === 'anthropic'
           ? await callAnthropic(key, model, messages, temperature, json)
           : await callOpenAI(p, key, model, messages, temperature, json);
         text = String(text).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
         if (!text) throw new Error(p.id + '/' + model + ' empty after reasoning');
-        return res.status(200).json({ text, provider: p.id, model, mode: mode || null, grounded: !!(ground && p.id === 'gemini' && model.startsWith('gemini-2')), ...(ground ? { tried } : {}) });
+        return res.status(200).json({ text, provider: p.id, model, mode: mode || null, grounded: !!(ground && ((p.id === 'gemini' && !model.startsWith('gemini-1')) || p.id === 'groqsearch')), ...(ground ? { tried } : {}) });
       } catch (e) {
         tried.push({ provider: p.id, model, error: String(e.message || e).slice(0, 180) });
         // model_not_found → try next model; other errors → also try next, then next provider
