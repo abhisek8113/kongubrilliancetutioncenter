@@ -36,5 +36,7 @@
     }
     if(window.supabase)run();else{var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";sc.onload=run;sc.onerror=function(){block("Could not load login");};document.head.appendChild(sc);}
   }
-  window.KBAccess={FEATURES:FEATURES,DEFAULTS:DEFAULTS,allowed:allowed,myList:myList,gate:gate};
+  var OWNER="abhisekmurugesan@gmail.com";
+  function isOwner(email){return String(email||"").trim().toLowerCase()===OWNER;}
+  window.KBAccess={FEATURES:FEATURES,DEFAULTS:DEFAULTS,allowed:allowed,myList:myList,gate:gate,OWNER:OWNER,isOwner:isOwner};
 })();
