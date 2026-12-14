@@ -73,6 +73,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9d0ff;border-color:#
 @media(max-width:900px){.ctxc{grid-template-columns:1fr 1fr}.row,.exam{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}}
 @media print{.top,.hero,.ctx,.tabs,.noprint,.row>aside{display:none!important}.row{display:block}.card{border:none;padding:0}body{background:#fff}}
 </style>
+<script src="/assets/kb-syllabus.js"></script>
 <script src="/assets/kb-access.js"></script>
 <script>KBAccess.gate(["learn","qpaper","oexam","ldash"]);</script>
 </head>
@@ -185,6 +186,9 @@ async function ai(messages,{json=true,temperature=0.3,mode="paper"}={}){
 function parseJ(t){t=String(t).replace(/\x60{3}(json)?/g,"").trim();const a=t.search(/[\[{]/);const b=Math.max(t.lastIndexOf("}"),t.lastIndexOf("]"));return JSON.parse(t.slice(a,b+1));}
 const SYS=b=>({role:"system",content:"You are a senior "+b+" subject expert, textbook author, examiner and question-paper setter with 20+ years of experience. You follow the official prescribed textbook and latest syllabus exactly, never invent out-of-syllabus content (enrichment must be labelled), verify every fact and solve every numerical before answering. Write maths in plain Unicode (x², √, π, θ, ½, ×, ≤) — never LaTeX."});
 const need=(x,keys)=>{for(const k of keys)if(!x[k])return false;return true};
+async function alignRule(x){const chs=x.ch.split(",").map(s=>s.trim()).filter(Boolean);
+  if(chs.length!==1)return "TEXTBOOK ALIGNMENT (mandatory): use only these chapters of "+KBSyllabus.book(x.b)+" for "+x.c+" "+x.s+": "+chs.join("; ")+". Use the textbook's own terminology and section content; nothing from other chapters or higher classes.";
+  let ol=null;try{ol=await KBSyllabus.outline(x.b,x.c,x.s,chs[0])}catch(e){}return KBSyllabus.rule(x.b,x.c,x.s,chs[0],window.KB_SYL,ol);}
 
 /* ---------- markdown ---------- */
 function md(src){const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>");
@@ -219,9 +223,10 @@ function wireOpts(root,qs){root.querySelectorAll(".opt").forEach(b=>b.onclick=()
 let LEARN=null;
 $("lGo").onclick=async()=>{const x=ctx();if(!need(x,["s","ch","tp"]))return msg("lMsg","Fill subject, chapter and topic above.","err");
   $("lGo").disabled=true;$("lNav").hidden=true;const lv=$("lLevel").value,lang=$("lLang").value,S=SYS(x.b);
-  const base=x.b+" "+x.c+" "+x.s+", chapter \""+x.ch+"\", topic \""+x.tp+"\". Pitch: "+lv+". Language: "+lang+". ";
+  let base=x.b+" "+x.c+" "+x.s+", chapter \""+x.ch+"\", topic \""+x.tp+"\". Pitch: "+lv+". Language: "+lang+". ";
   let html='<div style="text-align:center;border:3px double var(--navy);border-radius:12px;padding:14px;margin-bottom:10px"><div style="color:var(--warn);font-weight:800;letter-spacing:.1em;font-size:.8em">'+esc((x.b+" · "+x.c+" · "+x.s).toUpperCase())+'</div><h1 style="margin:4px 0;color:var(--navy)">'+esc(x.tp)+'</h1><div class="msg" style="margin:0">Chapter: '+esc(x.ch)+' · Kongu Brilliance Learning Portal</div></div>';
   const put=()=>{$("lOut").innerHTML=html};
+  msg("lMsg","Checking the official textbook chapter…");base+=(await alignRule(x))+" ";
   try{
     msg("lMsg","1/4 Writing introduction & explanations…");
     const t1=await ai([S,{role:"user",content:"Write the teaching module for "+base+"Markdown only. Sections exactly:\n## A. Introduction (What is it? Why learn it? Where is it used? Prerequisites. What you will learn — bullets)\n## B. Simple Explanation (first-time learner, tiny steps, Indian real-life examples, analogies, explain every technical word immediately)\n## C. Detailed Academic Explanation (every definition, principle, rule, formula, property, classification, exception, observation and relationship; explain WHY and HOW; put each key formula/definition on its own line starting with '> '; derivations if in syllabus; comparison tables)\n## F. Important Concepts & Exam Notes (frequently tested, key formulas, common mistakes, tricky/confused concepts, questions needing attention)\n## G. Beyond the Textbook\nwrap ALL of G inside a block that starts with a line ':::enrich' and ends with a line ':::' — include real-life applications, interesting facts, a conceptual puzzle, a brain teaser, an interdisciplinary link and one creative exercise.\nCover every sub-concept of this topic from the textbook; do not summarise."}],{json:false,mode:"teach"});
@@ -264,7 +269,8 @@ async function makePaper(variant){const x=ctx();if(!need(x,["s","ch"]))return ms
    +"Maximum marks: EXACTLY "+M+". Duration: "+$("pTime").value+". Difficulty distribution: "+$("pDiff").value+" (L1 beginner, L2 intermediate, L3 advanced, L4 expert/HOTS). Use EXACTLY this blueprint, one section per line, exact question count and marks (do not change it): "+bp.map((b,i)=>"Section "+String.fromCharCode(65+i)+": "+b.k+" question(s) of type "+b.n+", "+b.m+" mark(s) each").join("; ")+". "
    +"Follow the real "+x.b+" board paper format: sections A, B, C… grouped by marks, internal choice ('OR') for some long questions as the board does. "+(variant?"This is a NEW VARIANT — use completely different questions from usual ones (seed "+Date.now()%9973+"). ":"")
    +"The sum of all question marks MUST equal "+M+" exactly — count before answering. Return JSON {\"title\":\"\",\"instructions\":[\"6-8 official-style general instructions\"],\"sections\":[{\"name\":\"Section A\",\"note\":\"e.g. Q1–8 carry 1 mark each\",\"qs\":[{\"type\":\"\",\"level\":1-4,\"marks\":n,\"chapter\":\"\",\"q\":\"full question text (case-based: passage + (i)-(iv) with marks)\",\"opts\":[\"(a) ..\"] or [],\"or\":\"alternative question text if internal choice else empty\",\"ans\":\"model answer / correct option\",\"steps\":\"step-by-step solution\",\"scheme\":\"marking scheme with partial marks e.g. formula 1, substitution 1, answer with unit 1\",\"alt\":\"alternative acceptable answers\"}]}]}";
-  try{let p=await ai([SYS(x.b),{role:"user",content:ask}],{mode:"paper",temperature:variant?0.7:0.35});
+  const AL=await alignRule(x);
+  try{let p=await ai([SYS(x.b),{role:"user",content:ask+" "+AL}],{mode:"paper",temperature:variant?0.7:0.35});
     (p.sections||[]).forEach((s,i)=>{const b=bp[i];if(b){(s.qs||[]).forEach(q=>q.marks=b.m);s.note=s.note||("Q carry "+b.m+" mark"+(b.m>1?"s":"")+" each")}});
     let tot=sum(p);if(tot!==M){msg("pMsg","Balancing marks ("+tot+" → "+M+")…");
       try{const p2=await ai([SYS(x.b),{role:"user",content:"This paper totals "+tot+" marks but must total EXACTLY "+M+". Add, remove or re-mark questions to fix it, keep format and quality. Return the full corrected JSON in the same schema.\n"+JSON.stringify(p)}],{mode:"paper"});if(Math.abs(sum(p2)-M)<Math.abs(tot-M))p=p2;}catch(e){}}
@@ -301,7 +307,8 @@ $("pToExam").onclick=()=>{if(!PAPER)return;const qs=[];(PAPER.p.sections||[]).fo
 let EX=null,TK=null;
 $("eGo").onclick=async()=>{const x=ctx();if(!need(x,["s","ch"]))return msg("eMsg","Fill subject and chapter(s) above.","err");
   $("eGo").disabled=true;msg("eMsg","Preparing your exam…");const N=+$("eN").value,sub=$("eSub").value==="1";
-  try{const r=await ai([SYS(x.b),{role:"user",content:"Create an online exam: "+x.b+" "+x.c+" "+x.s+", chapters: "+x.ch+(x.tp?(", focus topic: "+x.tp):"")+". "+N+" questions, difficulty: "+$("eDiff").value+". "+(sub?"About 70% objective (MCQ, assertion-reason with the 4 standard options, true/false as 2 options) and 30% short-answer (2–3 marks).":"All objective (MCQ / assertion-reason / true-false).")+" Each objective question has exactly one correct option. Return JSON {\"qs\":[{\"kind\":\"obj|sub\",\"type\":\"\",\"level\":1-4,\"marks\":n,\"subtopic\":\"specific topic name\",\"q\":\"\",\"opts\":[\"..\"] (obj only, no a/b labels),\"correct\":index (obj),\"ans\":\"model answer\",\"explanation\":\"why\"}]}. Solve and verify each."}],{mode:"think"});
+  const AL=await alignRule(x);
+  try{const r=await ai([SYS(x.b),{role:"user",content:AL+" Create an online exam: "+x.b+" "+x.c+" "+x.s+", chapters: "+x.ch+(x.tp?(", focus topic: "+x.tp):"")+". "+N+" questions, difficulty: "+$("eDiff").value+". "+(sub?"About 70% objective (MCQ, assertion-reason with the 4 standard options, true/false as 2 options) and 30% short-answer (2–3 marks).":"All objective (MCQ / assertion-reason / true-false).")+" Each objective question has exactly one correct option. Return JSON {\"qs\":[{\"kind\":\"obj|sub\",\"type\":\"\",\"level\":1-4,\"marks\":n,\"subtopic\":\"specific topic name\",\"q\":\"\",\"opts\":[\"..\"] (obj only, no a/b labels),\"correct\":index (obj),\"ans\":\"model answer\",\"explanation\":\"why\"}]}. Solve and verify each."}],{mode:"think"});
     let qs=r.qs||[];for(let tries=0;qs.length<N&&tries<3;tries++){msg("eMsg","Preparing your exam… ("+qs.length+"/"+N+" questions)");
       try{const more=await ai([SYS(x.b),{role:"user",content:"Create "+(N-qs.length)+" MORE different exam questions (not repeating these: "+qs.map(q=>q.q).join(" | ").slice(0,1500)+") for "+x.b+" "+x.c+" "+x.s+", chapters: "+x.ch+". Same rules and the same JSON format {\"qs\":[...]} with kind, type, level, marks, subtopic, q, opts, correct, ans, explanation. Solve and verify each."}],{mode:"think"});qs=qs.concat(more.qs||[]);}catch(e){}}
     startExam({x,qs:qs.slice(0,N),min:+$("eMin").value});
@@ -365,6 +372,7 @@ if(QP.get("embed")){document.querySelector(".top").hidden=true;document.querySel
 function applyAccess(f){Object.entries(TABMAP).forEach(([t,k])=>{$("t-"+t).hidden=!f.includes(k)});
   const want=QP.get("tab");const first=want&&f.includes(TABMAP[want])?want:Object.keys(TABMAP).find(t=>f.includes(TABMAP[t]));if(first)go(first);
   if(QP.get("embed")&&want)document.querySelector(".tabs").hidden=true;}
+KBSyllabus.attach({input:"cChap",board:()=>$("cBoard").value,cls:()=>$("cClass").value,subject:()=>$("cSubj").value.trim()});
 document.addEventListener("kb-access",e=>applyAccess(e.detail.features));if(window.KB_USER)applyAccess(KBAccess.myList(window.KB_USER));
 </script>
 </body>
