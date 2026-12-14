@@ -150,6 +150,7 @@ footer{background:var(--navy);color:#c5cae9;text-align:center;padding:20px;margi
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>window.kbMath=function(el){try{if(window.renderMathInElement&&el)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false}],throwOnError:false});}catch(e){}};</script>
+<script src="/assets/kb-syllabus.js"></script>
 <script src="/assets/kb-access.js"></script>
 <script>KBAccess.gate("studio");if(/embed=1/.test(location.search))document.write('<style>header,nav,.hero,footer{display:none!important}</style>');</script>
 </head>
@@ -365,10 +366,12 @@ function mdToHtml(md){const e=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").re
     if(/^\s*(---|\*\*\*)\s*$/.test(l)){close();h+="<hr>";continue}
     if(!l.trim()){close();continue}close();h+="<p>"+inl(l)+"</p>";}
   close();return h;}
+async function KBalign(b,c,s,tp){let ol=null;try{ol=await KBSyllabus.outline(b,c,s,tp)}catch(e){}return KBSyllabus.rule(b,c,s,tp,window.KB_SYL,ol);}
+KBSyllabus.attach({input:"stTopic",board:()=>$("stBoard").value,cls:()=>$("stCls").value,subject:()=>$("stSubj").value.trim()});
 let STUDY=null;
 /* ---------- full study book (multi-step, like a printed guide) ---------- */
 async function buildBook(s,c,b,tp,lvl,lang,say){
-  const rules="Follow the latest official "+b+" syllabus for "+c+" "+s+" exactly — do not add out-of-syllabus topics. Be 100% accurate; solve and double-check every numerical. Use g = 10 m/s² where relevant unless stated. Write maths in plain Unicode (x², √, π, θ, ½, ×, ≤) — never LaTeX. Language: "+lang+". Level: "+lvl+". Output markdown only, no preamble.";
+  const rules=(await KBalign(b,c,s,tp))+" Follow the latest official "+b+" syllabus for "+c+" "+s+" exactly — do not add out-of-syllabus topics. Be 100% accurate; solve and double-check every numerical. Use g = 10 m/s² where relevant unless stated. Write maths in plain Unicode (x², √, π, θ, ½, ×, ≤) — never LaTeX. Language: "+lang+". Level: "+lvl+". Output markdown only, no preamble.";
   const sys={role:"system",content:"You are an award-winning Indian school teacher and textbook author. You write complete, exam-focused, perfectly accurate study guides that help students score centum."};
   say("Planning the chapter outline…");
   let plan;try{plan=parseJSON(await askAI([sys,{role:"user",content:"Plan a complete study guide for "+b+" "+c+" "+s+", chapter: \""+tp+"\". "+rules+" Return JSON {\"parts\":[{\"title\":\"\",\"points\":[\"sub-topic\"]}]} with 6–11 concept parts in NCERT/textbook order covering every sub-topic of the chapter."}],{temperature:0.2}));}catch(e){plan={parts:[{title:tp,points:[]}]};}
@@ -395,7 +398,7 @@ $("stGo").onclick=async()=>{const s=$("stSubj").value.trim(),c=$("stCls").value.
   const type=$("stType").value,lvl=$("stLevel").value,b=$("stBoard").value,lang=$("stLang").value;
   $("stMsg").style.color="var(--ink)";$("stMsg").textContent="Writing your study material… (20–40 s)";$("stGo").disabled=true;
   if(/Complete study book/.test(type)){try{$("stTitle").textContent="Complete study book";$("stTools").hidden=true;const say=m=>{$("stMsg").style.color="var(--ink)";$("stMsg").textContent=m+" (full book takes 2–4 min — keep this tab open)";};const out=await buildBook(s,c,b,tp,lvl,lang,say);STUDY={title:s+" — "+c+" · "+tp,type,html:out};$("stTools").hidden=false;$("stMsg").style.color="var(--good)";$("stMsg").textContent="Complete study book ready. Download as Word or PDF.";}catch(e){$("stMsg").style.color="var(--bad)";$("stMsg").textContent="Could not create: "+e.message;}$("stGo").disabled=false;return;}
-  const usr="Create "+type+" for "+b+" "+c+" "+s+", chapter/topic: \""+tp+"\". Level: "+lvl+". Language: "+lang+". "
+  const usr=(await KBalign(b,c,s,tp))+" Create "+type+" for "+b+" "+c+" "+s+", chapter/topic: \""+tp+"\". Level: "+lvl+". Language: "+lang+". "
    +"Follow the latest official "+b+" syllabus for this class exactly. Be 100% factually accurate; verify every formula, value and worked answer. "
    +"Structure with clear headings (#, ##), bullet points, numbered steps, bold key terms, and markdown tables where useful (e.g. formulas, comparisons). "
    +"Include: learning objectives, core concepts explained simply with real-life examples, all key definitions/formulas, common mistakes students make, and board-exam tips. "
@@ -541,7 +544,7 @@ function genOffline(cfg){
 async function genOnline(cfg){
   const typeList=cfg.types.map(x=>x.n+" "+x.t).join(", ");
   const usr=`Create an exam question paper. Subject: ${cfg.subject}. Class: ${cfg.cls}. Board: ${cfg.board||"general"}. Difficulty: ${cfg.diff}. Sections (type:count): ${typeList}. `
-    +(cfg.src?`Base ALL questions strictly on this material:\n"""\n${cfg.src.slice(0,7000)}\n"""`:`Use the standard ${cfg.board||""} curriculum for the subject and class.`)
+    +(cfg.src?`Base ALL questions strictly on this material:\n"""\n${cfg.src.slice(0,7000)}\n"""`:`Use ONLY ${window.KBSyllabus?KBSyllabus.book(cfg.board||"CBSE"):"the official textbook"} for ${cfg.cls} ${cfg.subject}, with its exact chapter names and terminology; nothing from other classes.`)
     +` QUALITY RULES (very important): Follow the official ${cfg.board||"CBSE"} ${cfg.cls} syllabus and board exam pattern exactly. Spread questions across different chapters/topics (no repeats). Every question must be factually correct, clear, unambiguous and solvable at this class level. For MCQs give exactly 4 options with ONE correct answer and plausible distractors; double-check the answer by solving it yourself before writing it. Mix difficulty: 30% easy, 50% medium, 20% higher-order/application (competency-based, real-life context). Write maths in plain Unicode (x², √2, π, ½, ≤, ×, ÷, θ) — never LaTeX or $ signs. Use professional exam language like a real board paper. If difficulty is Tough or Very Tough: in the MCQ section include 2–3 Assertion–Reason items (with the 4 standard CBSE options as opts) and at least one data/graph-interpretation MCQ; in the long section make at least one a case-based question (short real-life passage followed by sub-parts (i)–(iv) with marks); make most questions multi-step, application/case-based and higher-order (analyse, prove, derive, reason), similar to the hardest board/Olympiad questions — no direct textbook recall. Also return "instr": an array of 5–8 official-style General Instructions for this board paper (sections, marks, internal choice, no calculator, etc.).`+` Return JSON {"instr":["..."],"secs":[{"t":"mcq|fill|tf|short|long","items":[{"q":"","opts":["a) ..","b) .."],"ans":"","key":["kw"],"model":"","marks":1}]}]}. opts ONLY for mcq. ans=correct answer. key=list of expected key points for grading. model=ideal answer for short/long. marks: mcq/fill/tf=1, short=3, long=5.`;
   const txt=await askAI([{role:"system",content:"You are a senior CBSE/ICSE/Tamil Nadu State Board question-paper setter and subject expert with 20 years of experience. You write accurate, well-balanced, board-standard papers and verify every answer. Return STRICT JSON only, no prose."},{role:"user",content:usr}],{temperature:0.3});
   const data=parseJSON(txt);return {...cfg,...data,_provider:"AI"};
