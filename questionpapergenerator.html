@@ -146,6 +146,10 @@ footer{background:var(--navy);color:#c5cae9;text-align:center;padding:20px;margi
   .print-only{display:block;text-align:center;margin-bottom:14px}.paper li,.qreport{break-inside:avoid}
   .keysheet{break-before:page}}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>window.kbMath=function(el){try{if(window.renderMathInElement&&el)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false}],throwOnError:false});}catch(e){}};</script>
 </head>
 <body>
     <!-- Google Tag Manager (noscript) -->
@@ -451,8 +455,8 @@ async function genOnline(cfg){
   const typeList=cfg.types.map(x=>x.n+" "+x.t).join(", ");
   const usr=`Create an exam question paper. Subject: ${cfg.subject}. Class: ${cfg.cls}. Board: ${cfg.board||"general"}. Difficulty: ${cfg.diff}. Sections (type:count): ${typeList}. `
     +(cfg.src?`Base ALL questions strictly on this material:\n"""\n${cfg.src.slice(0,7000)}\n"""`:`Use the standard ${cfg.board||""} curriculum for the subject and class.`)
-    +` Return JSON {"secs":[{"t":"mcq|fill|tf|short|long","items":[{"q":"","opts":["a) ..","b) .."],"ans":"","key":["kw"],"model":"","marks":1}]}]}. opts ONLY for mcq. ans=correct answer. key=list of expected key points for grading. model=ideal answer for short/long. marks: mcq/fill/tf=1, short=3, long=5.`;
-  const txt=await askAI([{role:"system",content:"You are an experienced Indian school exam-paper setter. Return STRICT JSON only, no prose."},{role:"user",content:usr}],{temperature:0.5});
+    +` QUALITY RULES (very important): Follow the official ${cfg.board||"CBSE"} ${cfg.cls} syllabus and board exam pattern exactly. Spread questions across different chapters/topics (no repeats). Every question must be factually correct, clear, unambiguous and solvable at this class level. For MCQs give exactly 4 options with ONE correct answer and plausible distractors; double-check the answer by solving it yourself before writing it. Mix difficulty: 30% easy, 50% medium, 20% higher-order/application (competency-based, real-life context). Write maths in plain Unicode (x², √2, π, ½, ≤, ×, ÷, θ) — never LaTeX or $ signs. Use professional exam language like a real board paper.`+` Return JSON {"secs":[{"t":"mcq|fill|tf|short|long","items":[{"q":"","opts":["a) ..","b) .."],"ans":"","key":["kw"],"model":"","marks":1}]}]}. opts ONLY for mcq. ans=correct answer. key=list of expected key points for grading. model=ideal answer for short/long. marks: mcq/fill/tf=1, short=3, long=5.`;
+  const txt=await askAI([{role:"system",content:"You are a senior CBSE/ICSE/Tamil Nadu State Board question-paper setter and subject expert with 20 years of experience. You write accurate, well-balanced, board-standard papers and verify every answer. Return STRICT JSON only, no prose."},{role:"user",content:usr}],{temperature:0.3});
   const data=parseJSON(txt);return {...cfg,...data,_provider:"AI"};
 }
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -483,7 +487,7 @@ function paperHTML(p,forExport){
 function renderPaper(){const p=PAPER;$("outTitle").textContent=p.subject+" — "+p.cls+(p.examName?(" · "+p.examName):"");
   $("outPill").hidden=false;$("outPill").textContent=p.diff+(p.setsData.length>1?(" · "+p.setsData.length+" sets"):"");
   $("printHead").innerHTML='<h2 style="color:#1a237e;margin:0">Kongu Brilliance Tuition Centre</h2><div>'+esc(p.subject)+' · '+esc(p.cls)+(p.examName?' · '+esc(p.examName):'')+'</div>';
-  $("paperOut").innerHTML=paperHTML(p,false);$("ansBtn").textContent=showAnswers?"Hide answers":"Show answers";}
+  $("paperOut").innerHTML=paperHTML(p,false);window.kbMath&&kbMath($("paperOut"));$("ansBtn").textContent=showAnswers?"Hide answers":"Show answers";}
 $("ansBtn").onclick=()=>{showAnswers=!showAnswers;renderPaper();};
 $("toEval").onclick=()=>switchMain("eval");
 $("wordBtn").onclick=()=>{const p=PAPER;const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Georgia,serif}.setband{background:#1a237e;color:#fff;text-align:center;padding:6px;font-weight:bold}.sec{font-weight:bold;color:#1a237e;margin:14px 0 6px}.opts{list-style:none}.keysheet{margin-top:20px;border-top:2px dashed #1a237e;padding-top:10px}</style></head><body>'+paperHTML(p,true)+'</body></html>';
