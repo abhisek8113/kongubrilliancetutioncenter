@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Portal — Kongu Brilliance | Learn, Practise, Exams for All Boards & Classes</title>
+<meta name="description" content="Kongu Brilliance Learning Portal: topic-wise lessons, vocabulary, solved examples, 24-pattern question banks, board-pattern question papers and timed online exams for CBSE, ICSE and State Board, Classes 1–12.">
+<link rel="canonical" href="https://www.kongubrilliance.com/learn.html">
+<style>
+:root{--navy:#14206b;--navy2:#1a237e;--gold:#f5c842;--ink:#1d2233;--mut:#5d6476;--line:#e3e6f0;--bg:#f5f6fb;--card:#fff;--good:#14804a;--bad:#c2413c;--warn:#b8791a;--soft:#eef1ff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--navy2)}
+.top{background:linear-gradient(135deg,#0b1450,#1a237e 60%,#283593);color:#fff}
+.top .in{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.02em;font-size:1.1em;color:#fff;text-decoration:none}.brand span{color:var(--gold)}
+.top nav a{color:#d6dbff;text-decoration:none;margin-left:16px;font-size:.92em}.top nav a:hover{color:var(--gold)}
+.hero{max-width:1200px;margin:0 auto;padding:26px 20px 8px}
+.hero h1{margin:0;font-size:1.8em;color:var(--navy)}.hero p{margin:6px 0 0;color:var(--mut)}
+.ctx{max-width:1200px;margin:16px auto 0;padding:0 20px}
+.ctxc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+label{display:block;font-size:.72em;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cfd4e6;border-radius:9px;font:inherit;font-size:.93em;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #c9d0ff;border-color:#7d89e0}
+.tabs{max-width:1200px;margin:16px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}
+.tab{flex:1;min-width:150px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700;color:var(--mut);cursor:pointer;font-size:.95em}
+.tab[aria-selected=true]{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.wrap{max-width:1200px;margin:14px auto 40px;padding:0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:grid;grid-template-columns:320px 1fr;gap:16px}
+.btn{padding:11px 16px;border:none;border-radius:10px;background:var(--gold);color:var(--navy);font-weight:800;cursor:pointer;font-size:.95em}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn2{padding:8px 12px;border:1px solid #cfd4e6;border-radius:9px;background:#fff;color:var(--navy2);font-weight:700;cursor:pointer;font-size:.85em}
+.btn2.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.f{margin-bottom:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{font-size:.85em;margin-top:8px;color:var(--mut)}.msg.ok{color:var(--good)}.msg.err{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:5px 10px;border-radius:999px;border:1px solid #cfd4e6;background:#fff;font-size:.8em;cursor:pointer;color:var(--mut)}
+.chip.on{background:var(--soft);border-color:#7d89e0;color:var(--navy2);font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:40px 10px}
+.doc h2{color:var(--navy);border-bottom:2px solid var(--gold);padding-bottom:4px;margin-top:26px}
+.doc h3{color:var(--navy2);margin-top:18px}.doc table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.92em}
+.doc td,.doc th{border:1px solid var(--line);padding:6px 8px;vertical-align:top}.doc tr:first-child td{background:var(--soft);font-weight:700}
+.box{background:var(--soft);border-left:4px solid var(--navy2);border-radius:8px;padding:9px 12px;margin:8px 0;font-weight:600}
+.enrich{background:#fff8e6;border:1px dashed var(--warn);border-radius:10px;padding:10px 12px;margin:10px 0}
+.enrich:before{content:"ENRICHMENT · beyond textbook";display:block;font-size:.7em;font-weight:800;color:var(--warn);letter-spacing:.08em}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}
+.qh{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.tag{font-size:.7em;padding:2px 8px;border-radius:999px;background:#eef0f7;color:var(--mut);font-weight:700}
+.l1{background:#e6f6ec;color:#14804a}.l2{background:#e8f0ff;color:#2a4cc7}.l3{background:#fff2df;color:#a8620e}.l4{background:#fde8e8;color:#b02a2a}
+.opt{display:block;width:100%;text-align:left;padding:8px 10px;margin:5px 0;border:1px solid #d8dcea;border-radius:8px;background:#fff;cursor:pointer;font:inherit}
+.opt.right{background:#e6f6ec;border-color:#14804a}.opt.wrong{background:#fde8e8;border-color:#c2413c}
+.ans{margin-top:8px;background:#f7f8fc;border-radius:8px;padding:8px 10px;font-size:.92em}
+.fc{perspective:1000px;height:150px;cursor:pointer}.fci{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .fci{transform:rotateY(180deg)}.fcs{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;border:1px solid var(--line)}
+.fcf{background:var(--navy2);color:#fff;font-weight:800;font-size:1.15em}.fcb{background:#fff;transform:rotateY(180deg);font-size:.92em}
+.fcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.prog{height:8px;background:#e7e9f3;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#14804a)}
+.paper{font-family:Georgia,'Times New Roman',serif;max-width:820px;margin:0 auto}
+.paper .ph{text-align:center;border-bottom:2px solid var(--navy);padding-bottom:8px}
+.paper .meta{display:flex;justify-content:space-between;font-size:.92em;margin:8px 0}
+.paper .sec{font-weight:800;color:var(--navy);margin:16px 0 4px;font-family:Arial}
+.paper ol{padding-left:22px}.paper li{margin:6px 0}.mk{float:right;font-weight:700;color:var(--warn);font-family:Arial;font-size:.85em}
+.key{margin-top:4px;font-size:.9em;color:#14804a;font-family:Arial;background:#f1faf4;border-radius:6px;padding:4px 8px}
+.exam{display:grid;grid-template-columns:1fr 240px;gap:16px}
+.timer{font-size:1.6em;font-weight:800;color:var(--navy);text-align:center}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.pal button{padding:7px 0;border-radius:7px;border:1px solid #cfd4e6;background:#fff;cursor:pointer;font-weight:700}
+.pal .done{background:#e6f6ec;border-color:#14804a}.pal .cur{outline:2px solid var(--navy2)}.pal .flag{background:#fff2df}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:1.5em;color:var(--navy)}.kpi span{font-size:.78em;color:var(--mut)}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.9em}.bar .prog{flex:1}
+.wk{color:var(--bad);font-weight:700}.st{color:var(--good);font-weight:700}
+@media(max-width:900px){.ctxc{grid-template-columns:1fr 1fr}.row,.exam{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}}
+@media print{.top,.hero,.ctx,.tabs,.noprint,.row>aside{display:none!important}.row{display:block}.card{border:none;padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a class="brand" href="/">KONGU <span>BRILLIANCE</span> · Learning Portal</a>
+<nav><a href="/">Home</a><a href="/questionpapergenerator.html">Paper Generator</a><a href="/exam-portal.html">Exam Portal</a><a href="/contact.html">Contact</a></nav></div></div>
+
+<div class="hero"><h1>Learn · Practise · Examine — all in one place</h1>
+<p>Every board, every class (1–12). Pick your board, class, subject and chapter once — then learn each topic, practise every question pattern, create board-pattern papers and take timed online exams.</p></div>
+
+<div class="ctx"><div class="ctxc">
+<div><label>Board</label><select id="cBoard"><option>CBSE</option><option>ICSE</option><option>Tamil Nadu State Board</option><option>Kerala State Board</option><option>Karnataka State Board</option><option>Andhra/Telangana State Board</option><option>Maharashtra State Board</option><option>IB / IGCSE</option></select></div>
+<div><label>Class</label><select id="cClass"></select></div>
+<div><label>Subject</label><input id="cSubj" list="subjL" placeholder="e.g. Science"><datalist id="subjL"><option>Mathematics</option><option>Science</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Social Science</option><option>History</option><option>Geography</option><option>Civics</option><option>Economics</option><option>English</option><option>Tamil</option><option>Hindi</option><option>Computer Science</option><option>Accountancy</option><option>Business Studies</option><option>EVS</option></datalist></div>
+<div><label>Chapter(s)</label><input id="cChap" placeholder="e.g. Work and Energy (comma for many)"></div>
+<div><label>Topic (for Learn)</label><input id="cTopic" placeholder="e.g. Kinetic energy"></div>
+</div></div>
+
+<div class="tabs" role="tablist">
+<button class="tab" id="t-learn" aria-selected="true" onclick="go('learn')">📘 Learn a Topic</button>
+<button class="tab" id="t-paper" aria-selected="false" onclick="go('paper')">📝 Question Paper</button>
+<button class="tab" id="t-exam" aria-selected="false" onclick="go('exam')">⏱ Online Exam</button>
+<button class="tab" id="t-dash" aria-selected="false" onclick="go('dash')">📊 My Dashboard</button>
+</div>
+
+<!-- ============ LEARN ============ -->
+<div class="wrap" id="v-learn"><div class="row">
+<aside class="card noprint">
+<h3 style="margin-top:0;color:var(--navy)">Topic learning module</h3>
+<p class="msg" style="margin-top:0">Introduction → simple & detailed explanation → vocabulary → graded examples → exam notes → enrichment → full question bank (24 patterns, 4 levels).</p>
+<div class="f"><label>Explain for</label><select id="lLevel"><option>Average student (start from basics)</option><option selected>Board-exam / centum target</option><option>Advanced (HOTS / Olympiad)</option></select></div>
+<div class="f"><label>Language</label><select id="lLang"><option>English</option><option>English + Tamil explanations</option><option>English + Hindi explanations</option></select></div>
+<button class="btn" id="lGo" style="width:100%">Build learning module ↦</button>
+<div class="msg" id="lMsg"></div>
+<div id="lNav" hidden style="margin-top:14px">
+<label>Jump to</label><div class="chips">
+<span class="chip" onclick="jump('L-intro')">Intro</span><span class="chip" onclick="jump('L-vocab')">Vocabulary</span><span class="chip" onclick="jump('L-cards')">Flashcards</span><span class="chip" onclick="jump('L-qb')">Question bank</span></div>
+<div style="margin-top:12px"><button class="btn2" id="lMaster">✓ Mark topic mastered</button> <button class="btn2" onclick="window.print()">🖨 PDF</button> <button class="btn2" id="lWord">⬇ Word</button></div>
+</div>
+</aside>
+<section class="card"><div id="lOut" class="doc"><div class="empty"><b>Choose board, class, subject, chapter and topic above</b><br>then click “Build learning module”. Takes about 1–2 minutes.</div></div></section>
+</div></div>
+
+<!-- ============ PAPER ============ -->
+<div class="wrap" id="v-paper" hidden><div class="row">
+<aside class="card noprint">
+<h3 style="margin-top:0;color:var(--navy)">Question paper generator</h3>
+<div class="f"><label>Examination type</label><select id="pType"><option>Daily practice test</option><option>Topic-wise test</option><option>Chapter-wise test</option><option selected>Unit test</option><option>Monthly examination</option><option>Quarterly examination</option><option>Half-yearly examination</option><option>Annual examination</option><option>Model examination</option><option>Revision examination</option><option>Surprise test</option><option>Full-syllabus examination</option></select></div>
+<div class="two"><div class="f"><label>Total marks</label><input id="pMarks" type="number" value="40" min="5" max="100"></div><div class="f"><label>Duration</label><input id="pTime" value="1½ hours"></div></div>
+<div class="f"><label>Difficulty mix</label><select id="pDiff"><option>Easy (L1 60%, L2 40%)</option><option>Balanced (L1 30, L2 40, L3 20, L4 10)</option><option selected>Tough (L1 15, L2 35, L3 30, L4 20)</option><option>Very tough / HOTS (L2 25, L3 40, L4 35)</option></select></div>
+<div class="f"><label>Question types</label><div class="chips" id="pTypes"></div></div>
+<div class="f"><label>Specific topics (optional)</label><input id="pTopics" placeholder="leave blank = whole chapter(s)"></div>
+<button class="btn" id="pGo" style="width:100%">Generate paper ↦</button>
+<div class="msg" id="pMsg"></div>
+<div id="pTools" hidden style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
+<button class="btn2 on" id="pStu">Student version</button><button class="btn2" id="pTea">Teacher version</button>
+<button class="btn2" onclick="window.print()">🖨 PDF</button><button class="btn2" id="pWord">⬇ Word</button>
+<button class="btn2" id="pVar">↻ New variant</button><button class="btn2" id="pToExam">⏱ Use as online exam</button></div>
+</aside>
+<section class="card"><div id="pOut"><div class="empty"><b>Pick chapter(s) above, set exam type and marks</b><br>Marks always add up to the total you choose.</div></div></section>
+</div></div>
+
+<!-- ============ EXAM ============ -->
+<div class="wrap" id="v-exam" hidden>
+<div class="card" id="eSetup"><h3 style="margin-top:0;color:var(--navy)">Online examination</h3>
+<div class="two" style="grid-template-columns:repeat(4,1fr)">
+<div class="f"><label>Questions</label><select id="eN"><option>10</option><option selected>15</option><option>20</option><option>30</option></select></div>
+<div class="f"><label>Time (minutes)</label><select id="eMin"><option>10</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select></div>
+<div class="f"><label>Difficulty</label><select id="eDiff"><option>Mixed L1–L4</option><option selected>Board level</option><option>HOTS only</option></select></div>
+<div class="f"><label>Include short answers (AI-marked)</label><select id="eSub"><option value="0">No — objective only</option><option value="1" selected>Yes</option></select></div>
+</div>
+<button class="btn" id="eGo">Start exam ↦</button><div class="msg" id="eMsg"></div></div>
+<div class="exam" id="eRun" hidden>
+<div class="card"><div id="eQ"></div>
+<div class="noprint" style="display:flex;justify-content:space-between;margin-top:14px"><button class="btn2" id="ePrev">← Previous</button><button class="btn2" id="eFlag">⚑ Mark for review</button><button class="btn2" id="eNext">Next →</button></div></div>
+<aside class="card"><div class="timer" id="eTimer">--:--</div><div class="msg" style="text-align:center">time left</div>
+<div class="pal" id="ePal"></div><button class="btn" id="eSubmit" style="width:100%;margin-top:14px">Submit exam</button>
+<div class="msg">Green = answered · Orange = marked for review</div></aside></div>
+<div class="card" id="eRes" hidden></div>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div class="wrap" id="v-dash" hidden>
+<div class="kpi" id="dK"></div>
+<div class="row" style="margin-top:14px;grid-template-columns:1fr 1fr">
+<div class="card"><h3 style="margin-top:0;color:var(--navy)">Topic strengths & weaknesses</h3><div id="dTopics"></div></div>
+<div class="card"><h3 style="margin-top:0;color:var(--navy)">Recommended next steps</h3><div id="dRec"></div></div></div>
+<div class="card" style="margin-top:14px"><h3 style="margin-top:0;color:var(--navy)">Exam history</h3><div id="dHist"></div>
+<button class="btn2" id="dClear" style="margin-top:10px">🗑 Clear my data</button></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+for(let i=1;i<=12;i++)$("cClass").insertAdjacentHTML("beforeend","<option"+(i===9?" selected":"")+">Class "+i+"</option>");
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("kbp_"+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("kbp_"+k,JSON.stringify(v))}catch(e){}}};
+["cBoard","cClass","cSubj","cChap","cTopic"].forEach(id=>{const v=store.get("ctx_"+id,null);if(v)$(id).value=v;$(id).addEventListener("change",()=>store.set("ctx_"+id,$(id).value));});
+const ctx=()=>({b:$("cBoard").value,c:$("cClass").value,s:$("cSubj").value.trim(),ch:$("cChap").value.trim(),tp:$("cTopic").value.trim()});
+function go(v){["learn","paper","exam","dash"].forEach(k=>{$("v-"+k).hidden=k!==v;$("t-"+k).setAttribute("aria-selected",k===v)});if(v==="dash")renderDash();}
+function jump(id){const e=$(id);e&&e.scrollIntoView({behavior:"smooth"})}
+function msg(el,t,cls){$(el).className="msg "+(cls||"");$(el).textContent=t}
+
+/* ---------- AI ---------- */
+async function ai(messages,{json=true,temperature=0.3,mode="paper"}={}){
+  for(let a=0;a<2;a++){try{
+    const r=await fetch("/api/llm",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,temperature,json,mode})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("AI error "+r.status));
+    if(!json)return j.text;return parseJ(j.text);}catch(e){if(a)throw e;}}
+}
+function parseJ(t){t=String(t).replace(/\x60{3}(json)?/g,"").trim();const a=t.search(/[\[{]/);const b=Math.max(t.lastIndexOf("}"),t.lastIndexOf("]"));return JSON.parse(t.slice(a,b+1));}
+const SYS=b=>({role:"system",content:"You are a senior "+b+" subject expert, textbook author, examiner and question-paper setter with 20+ years of experience. You follow the official prescribed textbook and latest syllabus exactly, never invent out-of-syllabus content (enrichment must be labelled), verify every fact and solve every numerical before answering. Write maths in plain Unicode (x², √, π, θ, ½, ×, ≤) — never LaTeX."});
+const need=(x,keys)=>{for(const k of keys)if(!x[k])return false;return true};
+
+/* ---------- markdown ---------- */
+function md(src){const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>");
+  let h="",L=0,O=0,T=0,E=0;const cl=()=>{if(L){h+="</ul>";L=0}if(O){h+="</ol>";O=0}if(T){h+="</table>";T=0}};
+  for(const raw of String(src).split("\n")){const l=raw.trimEnd();let m;
+    if(/^:::enrich/.test(l)){cl();h+='<div class="enrich">';E=1;continue}if(/^:::\s*$/.test(l)&&E){cl();h+="</div>";E=0;continue}
+    if(/^\s*\|/.test(l)){if(/^\s*\|[\s:|-]+\|\s*$/.test(l))continue;if(!T){cl();h+="<table>";T=1}h+="<tr>"+l.trim().replace(/^\||\|$/g,"").split("|").map(c=>"<td>"+inl(c.trim())+"</td>").join("")+"</tr>";continue}
+    if(m=l.match(/^(#{1,4})\s+(.*)/)){cl();const n=Math.min(m[1].length+1,4);h+="<h"+n+">"+inl(m[2])+"</h"+n+">";continue}
+    if(m=l.match(/^\s*>\s?(.*)/)){cl();h+='<div class="box">'+inl(m[1])+"</div>";continue}
+    if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(!L){cl();h+="<ul>";L=1}h+="<li>"+inl(m[1])+"</li>";continue}
+    if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(!O){cl();h+="<ol>";O=1}h+="<li>"+inl(m[1])+"</li>";continue}
+    if(!l.trim()){cl();continue}cl();h+="<p>"+inl(l)+"</p>";}
+  cl();if(E)h+="</div>";return h;}
+
+/* ---------- question rendering (shared) ---------- */
+const LV={1:"L1 Beginner",2:"L2 Intermediate",3:"L3 Advanced",4:"L4 Expert/HOTS"};
+function qCard(q,i,withAns){
+  let h='<div class="q"><div class="qh"><span class="tag">'+esc(q.type||"Question")+'</span><span class="tag l'+(q.level||2)+'">'+(LV[q.level]||"L2")+'</span><span class="tag">'+(q.marks||1)+' mark'+((q.marks||1)>1?"s":"")+'</span>'+(q.subtopic?'<span class="tag">'+esc(q.subtopic)+'</span>':"")+'</div>';
+  h+='<div><b>'+(i+1)+'.</b> '+esc(q.q).replace(/\n/g,"<br>")+'</div>';
+  if(q.opts&&q.opts.length){h+=q.opts.map((o,j)=>'<button class="opt" data-q="'+i+'" data-j="'+j+'">'+esc(o)+'</button>').join("");}
+  h+='<details class="ans"'+(withAns?" open":"")+'><summary style="cursor:pointer;font-weight:700;color:var(--navy2)">Answer & explanation</summary>'
+   +'<div><b>Answer:</b> '+esc(q.ans)+'</div>'+(q.explanation?'<div><b>Why:</b> '+esc(q.explanation)+'</div>':"")
+   +(q.whyWrong?'<div><b>Why others are wrong:</b> '+esc(q.whyWrong)+'</div>':"")+(q.outcome?'<div style="color:var(--mut);font-size:.9em"><b>Learning outcome:</b> '+esc(q.outcome)+'</div>':"")+'</details></div>';
+  return h;}
+function wireOpts(root,qs){root.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const q=qs[+b.dataset.q],j=+b.dataset.j;
+  const ok=String(q.opts[j]).replace(/^\(?[a-dA-D][).]\s*/,"").trim().toLowerCase(),ans=String(q.ans).replace(/^\(?[a-dA-D][).]\s*/,"").trim().toLowerCase();
+  const right=q.correct!=null?j===q.correct:(ok===ans||ans.startsWith(ok)||ok.startsWith(ans)||String(q.ans).trim().toLowerCase()===String.fromCharCode(97+j));
+  root.querySelectorAll('.opt[data-q="'+b.dataset.q+'"]').forEach(x=>x.disabled=true);b.classList.add(right?"right":"wrong");
+  b.closest(".q").querySelector("details").open=true;});}
+
+/* ============ LEARN ============ */
+let LEARN=null;
+$("lGo").onclick=async()=>{const x=ctx();if(!need(x,["s","ch","tp"]))return msg("lMsg","Fill subject, chapter and topic above.","err");
+  $("lGo").disabled=true;$("lNav").hidden=true;const lv=$("lLevel").value,lang=$("lLang").value,S=SYS(x.b);
+  const base=x.b+" "+x.c+" "+x.s+", chapter \""+x.ch+"\", topic \""+x.tp+"\". Pitch: "+lv+". Language: "+lang+". ";
+  let html='<div style="text-align:center;border:3px double var(--navy);border-radius:12px;padding:14px;margin-bottom:10px"><div style="color:var(--warn);font-weight:800;letter-spacing:.1em;font-size:.8em">'+esc((x.b+" · "+x.c+" · "+x.s).toUpperCase())+'</div><h1 style="margin:4px 0;color:var(--navy)">'+esc(x.tp)+'</h1><div class="msg" style="margin:0">Chapter: '+esc(x.ch)+' · Kongu Brilliance Learning Portal</div></div>';
+  const put=()=>{$("lOut").innerHTML=html};
+  try{
+    msg("lMsg","1/4 Writing introduction & explanations…");
+    const t1=await ai([S,{role:"user",content:"Write the teaching module for "+base+"Markdown only. Sections exactly:\n## A. Introduction (What is it? Why learn it? Where is it used? Prerequisites. What you will learn — bullets)\n## B. Simple Explanation (first-time learner, tiny steps, Indian real-life examples, analogies, explain every technical word immediately)\n## C. Detailed Academic Explanation (every definition, principle, rule, formula, property, classification, exception, observation and relationship; explain WHY and HOW; put each key formula/definition on its own line starting with '> '; derivations if in syllabus; comparison tables)\n## F. Important Concepts & Exam Notes (frequently tested, key formulas, common mistakes, tricky/confused concepts, questions needing attention)\n## G. Beyond the Textbook\nwrap ALL of G inside a block that starts with a line ':::enrich' and ends with a line ':::' — include real-life applications, interesting facts, a conceptual puzzle, a brain teaser, an interdisciplinary link and one creative exercise.\nCover every sub-concept of this topic from the textbook; do not summarise."}],{json:false,mode:"teach"});
+    html+='<div id="L-intro"></div>'+md(t1);put();
+    msg("lMsg","2/4 Building vocabulary bank & graded examples…");
+    const t2=await ai([S,{role:"user",content:"For "+base+"Markdown only.\n## D. New Vocabulary & Word Bank\nA table with columns: Word | Simple meaning | Academic meaning | Pronunciation | Example sentence | Related words | Commonly confused with | How it appears in exams. 10–15 words, basic→advanced.\n## E. Step-by-Step Examples\nSubheadings ### Basic, ### Intermediate, ### Advanced, ### Real-world / application, ### Exam-oriented, ### Challenging — 2 worked examples each (where the subject allows; for language/social subjects use relevant worked tasks). Each: **Example n** then Q., then numbered solution steps, then final answer with units. Verify every answer."}],{json:false,mode:"teach"});
+    html+='<div id="L-vocab"></div>'+md(t2);put();
+    msg("lMsg","3/4 Creating flashcards…");
+    let cards=[];try{cards=(await ai([S,{role:"user",content:"For "+base+"Return JSON {\"cards\":[{\"front\":\"term or question\",\"back\":\"short exact answer\"}]} with 12 flashcards covering key terms, formulas and facts of this topic."}],{mode:"paper"})).cards||[];}catch(e){}
+    html+='<h2 id="L-cards">Flashcards <span class="msg">(tap to flip)</span></h2><div class="fcg">'+cards.map(c=>'<div class="fc" onclick="this.classList.toggle(\'flip\')"><div class="fci"><div class="fcs fcf">'+esc(c.front)+'</div><div class="fcs fcb">'+esc(c.back)+'</div></div></div>').join("")+'</div>';put();
+    msg("lMsg","4/4 Building the question bank (24 patterns, 4 levels)…");
+    const pats=["MCQ","Fill in the blanks","True or False","Match the following","One-word answer","Identify the correct statement","Identify the incorrect statement","Define","Give reasons","Short answer","Long answer","Explain in detail","Differentiate between","Assertion and Reason","Case study","Application-based","Competency-based","HOTS","Diagram-based (describe the diagram in words)","Numerical (if applicable)","Error identification & correction","Statement-based","Passage-based","Creative / analytical"];
+    let qs=[];for(const half of [pats.slice(0,12),pats.slice(12)]){
+      try{const r=await ai([S,{role:"user",content:"Create a question bank for "+base+"Patterns (1–2 questions each, skip a pattern ONLY if impossible for this subject): "+half.join(", ")+". Spread levels: 1 Beginner, 2 Intermediate, 3 Advanced, 4 Expert/HOTS. Only syllabus content of this topic. Return JSON {\"qs\":[{\"type\":\"pattern name\",\"level\":1-4,\"marks\":n,\"subtopic\":\"\",\"q\":\"full question (for match-the-following list both columns; for case/passage include the passage)\",\"opts\":[\"a) ..\",\"b) ..\",\"c) ..\",\"d) ..\"] (only for MCQ/assertion/identify types),\"correct\":index of right option or null,\"ans\":\"correct answer\",\"explanation\":\"why it is correct, step by step\",\"whyWrong\":\"why the other options are wrong (MCQ types)\",\"outcome\":\"learning outcome tested\"}]}. Solve and verify each answer."}],{mode:"think"});qs=qs.concat(r.qs||[]);}catch(e){}}
+    qs.sort((a,b)=>(a.level||2)-(b.level||2));
+    html+='<h2 id="L-qb">Question bank <span class="msg">('+qs.length+' questions · click an option to check)</span></h2><div class="chips noprint" id="qbF"><span class="chip on" data-l="0">All</span><span class="chip" data-l="1">L1</span><span class="chip" data-l="2">L2</span><span class="chip" data-l="3">L3</span><span class="chip" data-l="4">L4 HOTS</span></div><div id="qbList">'+qs.map((q,i)=>qCard(q,i,false)).join("")+'</div>';
+    put();wireOpts($("qbList"),qs);
+    $("qbF").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{$("qbF").querySelectorAll(".chip").forEach(z=>z.classList.remove("on"));c.classList.add("on");const l=+c.dataset.l;
+      $("qbList").querySelectorAll(".q").forEach((d,i)=>d.hidden=l&&(qs[i].level||2)!==l);});
+    LEARN={x,qs,html};const lib=store.get("learned",[]);lib.push({when:Date.now(),b:x.b,c:x.c,s:x.s,ch:x.ch,tp:x.tp,mastered:false});store.set("learned",lib.slice(-200));
+    $("lNav").hidden=false;msg("lMsg","Module ready — study, try the flashcards, then test yourself with the question bank.","ok");
+  }catch(e){msg("lMsg","Could not build: "+e.message,"err");}
+  $("lGo").disabled=false;};
+$("lMaster").onclick=()=>{if(!LEARN)return;const lib=store.get("learned",[]);const it=lib.reverse().find(r=>r.tp===LEARN.x.tp&&r.ch===LEARN.x.ch);if(it)it.mastered=true;store.set("learned",lib.reverse());msg("lMsg","Marked as mastered ✓","ok");};
+function dlWord(name,inner){const html='<html><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial}h1,h2,h3{color:#1a237e}td{border:1px solid #999;padding:4px}table{border-collapse:collapse}.box{background:#eef1ff;padding:6px;font-weight:bold}</style></head><body>'+inner+'</body></html>';
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿",html],{type:"application/msword"}));a.download=name.replace(/[^\w ]+/g,"").slice(0,70)+".doc";a.click();}
+$("lWord").onclick=()=>LEARN&&dlWord(LEARN.x.s+" "+LEARN.x.c+" "+LEARN.x.tp,$("lOut").innerHTML);
+
+/* ============ PAPER ============ */
+const PT=[["mcq","MCQ",1],["ar","Assertion–Reason",1],["fill","Fill in the blanks",1],["tf","True/False",1],["match","Match the following",1],["vsa","Very short answer",2],["sa","Short answer",3],["num","Numericals",3],["la","Long answer",5],["case","Case-based",4],["hots","HOTS",3],["diag","Diagram-based",3]];
+const onT=new Set(["mcq","ar","vsa","sa","la","case","hots"]);
+$("pTypes").innerHTML=PT.map(([k,n])=>'<span class="chip'+(onT.has(k)?" on":"")+'" data-k="'+k+'">'+n+'</span>').join("");
+$("pTypes").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{c.classList.toggle("on");c.classList.contains("on")?onT.add(c.dataset.k):onT.delete(c.dataset.k)});
+let PAPER=null,TEACH=false;
+async function makePaper(variant){const x=ctx();if(!need(x,["s","ch"]))return msg("pMsg","Fill subject and chapter(s) above.","err");
+  const M=Math.max(5,Math.min(100,+$("pMarks").value||40)),types=PT.filter(t=>onT.has(t[0])).map(t=>t[1]+" (default "+t[2]+" mark"+(t[2]>1?"s":"")+")");
+  if(!types.length)return msg("pMsg","Pick at least one question type.","err");
+  $("pGo").disabled=true;msg("pMsg","Setting your "+$("pType").value.toLowerCase()+"… (30–60 s)");
+  const ask="Set a "+$("pType").value+" question paper. "+x.b+" "+x.c+" "+x.s+". Chapters: "+x.ch+". "+($("pTopics").value.trim()?"Only these topics: "+$("pTopics").value.trim()+". ":"Balance coverage across all listed chapters. ")
+   +"Maximum marks: EXACTLY "+M+". Duration: "+$("pTime").value+". Difficulty distribution: "+$("pDiff").value+" (L1 beginner, L2 intermediate, L3 advanced, L4 expert/HOTS). Question types to use: "+types.join(", ")+". "
+   +"Follow the real "+x.b+" board paper format: sections A, B, C… grouped by marks, internal choice ('OR') for some long questions as the board does. "+(variant?"This is a NEW VARIANT — use completely different questions from usual ones (seed "+Date.now()%9973+"). ":"")
+   +"The sum of all question marks MUST equal "+M+" exactly — count before answering. Return JSON {\"title\":\"\",\"instructions\":[\"6-8 official-style general instructions\"],\"sections\":[{\"name\":\"Section A\",\"note\":\"e.g. Q1–8 carry 1 mark each\",\"qs\":[{\"type\":\"\",\"level\":1-4,\"marks\":n,\"chapter\":\"\",\"q\":\"full question text (case-based: passage + (i)-(iv) with marks)\",\"opts\":[\"(a) ..\"] or [],\"or\":\"alternative question text if internal choice else empty\",\"ans\":\"model answer / correct option\",\"steps\":\"step-by-step solution\",\"scheme\":\"marking scheme with partial marks e.g. formula 1, substitution 1, answer with unit 1\",\"alt\":\"alternative acceptable answers\"}]}]}";
+  try{let p=await ai([SYS(x.b),{role:"user",content:ask}],{mode:"paper",temperature:variant?0.7:0.35});
+    let tot=sum(p);if(tot!==M){msg("pMsg","Balancing marks ("+tot+" → "+M+")…");
+      try{const p2=await ai([SYS(x.b),{role:"user",content:"This paper totals "+tot+" marks but must total EXACTLY "+M+". Add, remove or re-mark questions to fix it, keep format and quality. Return the full corrected JSON in the same schema.\n"+JSON.stringify(p)}],{mode:"paper"});if(Math.abs(sum(p2)-M)<Math.abs(tot-M))p=p2;}catch(e){}}
+    PAPER={x,p,M,type:$("pType").value,time:$("pTime").value};renderPaper();$("pTools").hidden=false;
+    const fin=sum(p);msg("pMsg",fin===M?"Paper ready · total "+fin+" marks ✓":"Paper ready · AI total is "+fin+" (target "+M+") — check marks before printing.",fin===M?"ok":"err");
+    const h=store.get("papers",[]);h.push({when:Date.now(),title:p.title||PAPER.type,x,M});store.set("papers",h.slice(-100));
+  }catch(e){msg("pMsg","Could not generate: "+e.message,"err");}
+  $("pGo").disabled=false;}
+const sum=p=>(p.sections||[]).reduce((a,s)=>a+(s.qs||[]).reduce((b,q)=>b+(+q.marks||0),0),0);
+function renderPaper(){const {x,p,M,type,time}=PAPER;let n=0;
+  let h='<div class="paper"><div class="ph"><div style="font-family:Arial;font-weight:800;letter-spacing:.08em;color:var(--navy)">KONGU BRILLIANCE TUITION CENTRE</div><div style="font-size:1.15em;font-weight:700">'+esc(p.title||type)+'</div><div>'+esc(x.b+" · "+x.c+" · "+x.s)+'</div>'+(TEACH?'<div style="color:#c2413c;font-family:Arial;font-weight:800">TEACHER VERSION — ANSWERS & MARKING SCHEME</div>':"")+'</div>'
+   +'<div class="meta"><span>Time: '+esc(time)+'</span><span>Maximum Marks: '+M+'</span></div><div class="meta"><span>Name: ______________________</span><span>Roll No: __________</span></div>'
+   +'<div style="background:#f6f7fb;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-family:Arial;font-size:.88em"><b>General Instructions:</b><ol>'+(p.instructions||[]).map(i=>"<li>"+esc(i)+"</li>").join("")+'</ol></div>';
+  for(const s of p.sections||[]){h+='<div class="sec">'+esc(s.name)+(s.note?' <span style="font-weight:400;color:var(--mut);font-size:.85em">— '+esc(s.note)+'</span>':"")+'</div><ol start="'+(n+1)+'">';
+    for(const q of s.qs||[]){n++;h+='<li><span class="mk">['+q.marks+']</span>'+esc(q.q).replace(/\n/g,"<br>")+(q.opts&&q.opts.length?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin-top:4px">'+q.opts.map(o=>"<div>"+esc(o)+"</div>").join("")+"</div>":"")
+      +(q.or?'<div style="text-align:center;font-weight:700;margin:4px 0">OR</div>'+esc(q.or):"")
+      +(TEACH?'<div class="key"><b>Answer:</b> '+esc(q.ans)+(q.steps?'<br><b>Solution:</b> '+esc(q.steps):"")+(q.scheme?'<br><b>Marking scheme:</b> '+esc(q.scheme):"")+(q.alt?'<br><b>Also accept:</b> '+esc(q.alt):"")+' <span class="tag l'+(q.level||2)+'">'+(LV[q.level]||"")+'</span></div>':"")+'</li>';}
+    h+='</ol>';}
+  h+='<div style="text-align:center;margin-top:16px;font-family:Arial">*** All the best ***</div></div>';$("pOut").innerHTML=h;}
+$("pGo").onclick=()=>makePaper(false);$("pVar").onclick=()=>makePaper(true);
+$("pStu").onclick=()=>{TEACH=false;$("pStu").classList.add("on");$("pTea").classList.remove("on");PAPER&&renderPaper()};
+$("pTea").onclick=()=>{TEACH=true;$("pTea").classList.add("on");$("pStu").classList.remove("on");PAPER&&renderPaper()};
+$("pWord").onclick=()=>PAPER&&dlWord((PAPER.p.title||"Question paper")+(TEACH?" teacher":" student"),$("pOut").innerHTML);
+$("pToExam").onclick=()=>{if(!PAPER)return;const qs=[];(PAPER.p.sections||[]).forEach(s=>(s.qs||[]).forEach(q=>qs.push({type:q.type,level:q.level,marks:q.marks,subtopic:q.chapter,q:q.q,opts:q.opts||[],ans:q.ans,explanation:q.steps,kind:q.opts&&q.opts.length?"obj":"sub"})));
+  go("exam");startExam({x:PAPER.x,qs,min:parseInt(PAPER.time)*60||60});};
+
+/* ============ EXAM ============ */
+let EX=null,TK=null;
+$("eGo").onclick=async()=>{const x=ctx();if(!need(x,["s","ch"]))return msg("eMsg","Fill subject and chapter(s) above.","err");
+  $("eGo").disabled=true;msg("eMsg","Preparing your exam…");const N=+$("eN").value,sub=$("eSub").value==="1";
+  try{const r=await ai([SYS(x.b),{role:"user",content:"Create an online exam: "+x.b+" "+x.c+" "+x.s+", chapters: "+x.ch+(x.tp?(", focus topic: "+x.tp):"")+". "+N+" questions, difficulty: "+$("eDiff").value+". "+(sub?"About 70% objective (MCQ, assertion-reason with the 4 standard options, true/false as 2 options) and 30% short-answer (2–3 marks).":"All objective (MCQ / assertion-reason / true-false).")+" Each objective question has exactly one correct option. Return JSON {\"qs\":[{\"kind\":\"obj|sub\",\"type\":\"\",\"level\":1-4,\"marks\":n,\"subtopic\":\"specific topic name\",\"q\":\"\",\"opts\":[\"..\"] (obj only, no a/b labels),\"correct\":index (obj),\"ans\":\"model answer\",\"explanation\":\"why\"}]}. Solve and verify each."}],{mode:"think"});
+    startExam({x,qs:(r.qs||[]).slice(0,N),min:+$("eMin").value});
+  }catch(e){msg("eMsg","Could not create exam: "+e.message,"err");}
+  $("eGo").disabled=false;};
+function startExam({x,qs,min}){if(!qs.length)return msg("eMsg","No questions received — try again.","err");
+  EX={x,qs,ans:Array(qs.length).fill(null),flag:Array(qs.length).fill(false),i:0,end:Date.now()+min*60000,start:Date.now()};
+  $("eSetup").hidden=true;$("eRes").hidden=true;$("eRun").hidden=false;showQ();clearInterval(TK);TK=setInterval(tick,1000);tick();}
+function tick(){const s=Math.max(0,Math.round((EX.end-Date.now())/1000));$("eTimer").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  $("eTimer").style.color=s<60?"var(--bad)":"var(--navy)";if(!s){clearInterval(TK);submitExam(true);}}
+function showQ(){const q=EX.qs[EX.i],i=EX.i;
+  let h='<div class="qh"><span class="tag">Q '+(i+1)+' of '+EX.qs.length+'</span><span class="tag">'+esc(q.type||"")+'</span><span class="tag">'+q.marks+' mark'+(q.marks>1?"s":"")+'</span></div><div style="font-size:1.05em;margin:8px 0 12px">'+esc(q.q).replace(/\n/g,"<br>")+'</div>';
+  if(q.opts&&q.opts.length)h+=q.opts.map((o,j)=>'<label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid #d8dcea;border-radius:8px;margin:6px 0;cursor:pointer;text-transform:none;font-size:.95em;font-weight:400;color:var(--ink);letter-spacing:0"><input type="radio" name="eo" value="'+j+'" style="width:auto"'+(EX.ans[i]===j?" checked":"")+'> '+esc(o)+'</label>').join("");
+  else h+='<textarea id="eTxt" rows="6" placeholder="Write your answer…">'+esc(EX.ans[i]||"")+'</textarea>';
+  $("eQ").innerHTML=h;$("eQ").querySelectorAll('input[name=eo]').forEach(r=>r.onchange=()=>{EX.ans[i]=+r.value;pal()});
+  const t=$("eTxt");if(t)t.oninput=()=>{EX.ans[i]=t.value;pal()};$("eFlag").textContent=EX.flag[i]?"⚑ Unmark review":"⚑ Mark for review";pal();}
+function pal(){$("ePal").innerHTML=EX.qs.map((_,k)=>'<button class="'+(EX.ans[k]!==null&&EX.ans[k]!==""?"done ":"")+(EX.flag[k]?"flag ":"")+(k===EX.i?"cur":"")+'" onclick="EX.i='+k+';showQ()">'+(k+1)+'</button>').join("");}
+$("ePrev").onclick=()=>{if(EX.i>0){EX.i--;showQ()}};$("eNext").onclick=()=>{if(EX.i<EX.qs.length-1){EX.i++;showQ()}};
+$("eFlag").onclick=()=>{EX.flag[EX.i]=!EX.flag[EX.i];showQ()};
+$("eSubmit").onclick=()=>{const left=EX.ans.filter(a=>a===null||a==="").length;if(left&&!confirmInline(left))return;submitExam(false)};
+let confirmArm=0;function confirmInline(left){if(Date.now()-confirmArm<5000)return true;confirmArm=Date.now();$("eSubmit").textContent=left+" unanswered — click again to submit";setTimeout(()=>$("eSubmit").textContent="Submit exam",5000);return false;}
+const norm=s=>String(s??"").replace(/^\(?[a-dA-D][).]\s*/,"").trim().toLowerCase();
+async function submitExam(auto){clearInterval(TK);$("eRun").hidden=true;$("eRes").hidden=false;$("eRes").innerHTML='<div class="empty">Evaluating your answers…</div>';
+  const res=EX.qs.map((q,k)=>{const a=EX.ans[k];if(q.opts&&q.opts.length){const c=q.correct!=null?q.correct:q.opts.findIndex(o=>norm(o)===norm(q.ans));return{got:a===c?q.marks:0,max:q.marks,fb:a===null?"Not attempted":a===c?"Correct":"Correct answer: "+q.opts[c]}}return{got:0,max:q.marks,fb:"",pending:!!(a&&String(a).trim())}});
+  const pend=EX.qs.map((q,k)=>res[k].pending?{k,q:q.q,model:q.ans,marks:q.marks,student:EX.ans[k]}:null).filter(Boolean);
+  if(pend.length){try{const r=await ai([SYS(EX.x.b),{role:"user",content:"Evaluate these student answers like a strict but fair "+EX.x.b+" board examiner. Award partial marks per the board marking scheme (key points, steps, units). Return JSON {\"marks\":[{\"k\":index,\"got\":number,\"fb\":\"one-line feedback: what was missing\"}]}.\n"+JSON.stringify(pend)}],{mode:"think",temperature:0.1});
+      (r.marks||[]).forEach(m=>{const t=res[m.k];if(t){t.got=Math.max(0,Math.min(t.max,+m.got||0));t.fb=m.fb||""}});}catch(e){pend.forEach(p=>res[p.k].fb="Could not AI-mark — teacher to evaluate")}}
+  EX.qs.forEach((q,k)=>{if(!(q.opts&&q.opts.length)&&!res[k].pending)res[k].fb="Not attempted"});
+  const got=res.reduce((a,r)=>a+r.got,0),max=res.reduce((a,r)=>a+r.max,0),pct=max?Math.round(got/max*100):0,secs=Math.round((Date.now()-EX.start)/1000);
+  const byT={};EX.qs.forEach((q,k)=>{const t=q.subtopic||EX.x.ch;byT[t]=byT[t]||{g:0,m:0};byT[t].g+=res[k].got;byT[t].m+=res[k].max});
+  const att={when:Date.now(),x:EX.x,got,max,pct,secs,auto,topics:byT,wrong:EX.qs.map((q,k)=>res[k].got<res[k].max?{q:q.q,fb:res[k].fb}:null).filter(Boolean).slice(0,30)};
+  const H=store.get("attempts",[]);H.push(att);store.set("attempts",H.slice(-100));
+  let h='<h2 style="margin-top:0;color:var(--navy)">Result '+(auto?"(time up — auto-submitted)":"")+'</h2><div class="kpi"><div><b>'+got+' / '+max+'</b><span>marks</span></div><div><b>'+pct+'%</b><span>score</span></div><div><b>'+grade(pct)+'</b><span>grade</span></div><div><b>'+Math.floor(secs/60)+'m '+secs%60+'s</b><span>time taken</span></div></div>';
+  h+='<h3>Topic-wise analysis</h3>'+Object.entries(byT).map(([t,v])=>{const p=v.m?Math.round(v.g/v.m*100):0;return'<div class="bar"><span style="width:220px">'+esc(t)+'</span><div class="prog"><i style="width:'+p+'%"></i></div><b class="'+(p<50?"wk":p>=80?"st":"")+'">'+p+'%</b></div>'}).join("");
+  h+='<h3>Answer review</h3>'+EX.qs.map((q,k)=>'<div class="q"><div class="qh"><span class="tag">Q'+(k+1)+'</span><span class="tag '+(res[k].got===res[k].max?"l1":res[k].got?"l3":"l4")+'">'+res[k].got+' / '+res[k].max+'</span></div><div>'+esc(q.q)+'</div><div class="ans"><b>Your answer:</b> '+esc(q.opts&&q.opts.length?(EX.ans[k]===null?"—":q.opts[EX.ans[k]]):(EX.ans[k]||"—"))+'<br><b>Feedback:</b> '+esc(res[k].fb)+(q.explanation?'<br><b>Explanation:</b> '+esc(q.explanation):"")+(q.opts&&q.opts.length?"":'<br><b>Model answer:</b> '+esc(q.ans))+'</div></div>').join("");
+  const weak=Object.entries(byT).filter(([t,v])=>v.m&&v.g/v.m<0.6).map(([t])=>t);
+  if(weak.length)h+='<div class="box" style="background:#fff2df;border-color:var(--warn)">Revise: '+weak.map(esc).join(", ")+' <button class="btn2" onclick="learnTopic(\''+esc(weak[0]).replace(/'/g,"")+'\')">📘 Learn '+esc(weak[0])+' again (simpler)</button></div>';
+  h+='<div style="margin-top:12px"><button class="btn" onclick="$(\'eSetup\').hidden=false;$(\'eRes\').hidden=true">Take another exam</button> <button class="btn2" onclick="window.print()">🖨 Save report</button></div>';
+  $("eRes").innerHTML=h;window.scrollTo({top:0,behavior:"smooth"});}
+const grade=p=>p>=91?"A1":p>=81?"A2":p>=71?"B1":p>=61?"B2":p>=51?"C1":p>=41?"C2":p>=33?"D":"E";
+function learnTopic(t){$("cTopic").value=t;store.set("ctx_cTopic",t);$("lLevel").value="Average student (start from basics)";go("learn");$("lGo").click();}
+
+/* ============ DASHBOARD ============ */
+function renderDash(){const A=store.get("attempts",[]),L=store.get("learned",[]),P=store.get("papers",[]);
+  const avg=A.length?Math.round(A.reduce((a,x)=>a+x.pct,0)/A.length):0;
+  $("dK").innerHTML='<div><b>'+L.length+'</b><span>topics studied ('+L.filter(x=>x.mastered).length+' mastered)</span></div><div><b>'+A.length+'</b><span>exams taken</span></div><div><b>'+avg+'%</b><span>average score</span></div><div><b>'+P.length+'</b><span>papers generated</span></div>';
+  const T={};A.forEach(a=>Object.entries(a.topics||{}).forEach(([t,v])=>{T[t]=T[t]||{g:0,m:0,n:0};T[t].g+=v.g;T[t].m+=v.m;T[t].n++}));
+  const rows=Object.entries(T).map(([t,v])=>[t,v.m?Math.round(v.g/v.m*100):0,v.n]).sort((a,b)=>a[1]-b[1]);
+  $("dTopics").innerHTML=rows.length?rows.map(([t,p,n])=>'<div class="bar"><span style="width:200px">'+esc(t)+' <span class="msg">('+n+')</span></span><div class="prog"><i style="width:'+p+'%"></i></div><b class="'+(p<50?"wk":p>=80?"st":"")+'">'+p+'%</b></div>').join(""):'<div class="empty">Take an online exam to see topic analysis.</div>';
+  const weak=rows.filter(r=>r[1]<60).slice(0,4),trend=A.length>1?A[A.length-1].pct-A[0].pct:0,slow=A.filter(a=>a.auto).length;
+  let rec="";weak.forEach(([t,p])=>rec+='<div class="q"><b class="wk">'+esc(t)+' — '+p+'%</b><div class="msg">Needs revision with simpler examples and targeted practice.</div><button class="btn2" onclick="learnTopic(\''+esc(t).replace(/'/g,"")+'\')">📘 Re-learn (basics)</button> <button class="btn2" onclick="practise(\''+esc(t).replace(/'/g,"")+'\')">⏱ 10-question practice</button></div>');
+  if(slow)rec+='<div class="q"><b>Time management</b><div class="msg">'+slow+' exam(s) ran out of time — practise with the timer and skip-then-return using “Mark for review”.</div></div>';
+  if(A.length>1)rec+='<div class="q"><b>Progress</b><div class="msg">Score change since your first exam: <b class="'+(trend>=0?"st":"wk")+'">'+(trend>=0?"+":"")+trend+'%</b></div></div>';
+  $("dRec").innerHTML=rec||'<div class="empty">No weak topics yet — keep practising!</div>';
+  $("dHist").innerHTML=A.length?'<table style="width:100%;border-collapse:collapse;font-size:.9em"><tr style="background:var(--soft)"><td>Date</td><td>Class · Subject</td><td>Chapter</td><td>Score</td><td>Grade</td></tr>'+A.slice().reverse().map(a=>'<tr><td>'+new Date(a.when).toLocaleString()+'</td><td>'+esc(a.x.c+" · "+a.x.s)+'</td><td>'+esc(a.x.ch)+'</td><td>'+a.got+'/'+a.max+' ('+a.pct+'%)</td><td>'+grade(a.pct)+'</td></tr>').join("")+'</table>':'<div class="empty">No exams yet.</div>';}
+function practise(t){$("cTopic").value=t;$("eN").value="10";$("eDiff").value="Mixed L1–L4";go("exam");$("eSetup").hidden=false;$("eRes").hidden=true;$("eGo").click();}
+$("dClear").onclick=()=>{if($("dClear").dataset.arm){["attempts","learned","papers"].forEach(k=>store.set(k,[]));$("dClear").dataset.arm="";$("dClear").textContent="🗑 Clear my data";renderDash();}else{$("dClear").dataset.arm=1;$("dClear").textContent="Click again to confirm";}};
+</script>
+</body>
+</html>
