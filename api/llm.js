@@ -96,7 +96,7 @@ async function callAnthropic(key, model, messages, temperature, json) {
   return text;
 }
 
-async function callGemini(p, key, model, messages, temperature) {
+async function callGemini(p, key, model, messages, temperature, ground) {
   const sys = messages.filter(m => m.role === 'system').map(m => m.content).join('\n');
   const contents = messages.filter(m => m.role !== 'system').map(m => ({
     role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }],
@@ -104,6 +104,7 @@ async function callGemini(p, key, model, messages, temperature) {
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + key;
   const body = { contents, generationConfig: { temperature: temperature ?? 0.4 } };
   if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+  if (ground) body.tools = [{ google_search: {} }];
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const raw = await r.text();
   if (!r.ok) { const e = new Error('gemini/' + model + ' ' + r.status + ' ' + raw.slice(0, 140)); e.status = r.status; throw e; }
@@ -162,7 +163,7 @@ export default async function handler(req, res) {
 
   let payload = req.body;
   if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch { payload = {}; } }
-  const { messages, temperature, json, image, mode } = payload || {};
+  const { messages, temperature, json, image, mode, ground } = payload || {};
   if (!Array.isArray(messages) || !messages.length) return res.status(400).json({ error: 'messages[] required' });
 
   // ---- VISION request: route to a multimodal model ----
@@ -175,7 +176,7 @@ export default async function handler(req, res) {
   }
 
   let active = PROVIDERS.filter(p => process.env[p.keyEnv] && (!p.modeOnly || mode === 'think'));
-  const order = MODE_ORDER[mode];
+  const order = ground ? ['gemini', 'groq', 'openrouter'] : MODE_ORDER[mode];
   if (order) active = active.slice().sort((a, b) => {
     const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
@@ -189,13 +190,13 @@ export default async function handler(req, res) {
     for (const model of p.models()) {
       try {
         let text = p.kind === 'gemini'
-          ? await callGemini(p, key, model, messages, temperature)
+          ? await callGemini(p, key, model, messages, temperature, ground && model.startsWith('gemini-2'))
           : p.kind === 'anthropic'
           ? await callAnthropic(key, model, messages, temperature, json)
           : await callOpenAI(p, key, model, messages, temperature, json);
         text = String(text).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
         if (!text) throw new Error(p.id + '/' + model + ' empty after reasoning');
-        return res.status(200).json({ text, provider: p.id, model, mode: mode || null });
+        return res.status(200).json({ text, provider: p.id, model, mode: mode || null, grounded: !!(ground && p.id === 'gemini' && model.startsWith('gemini-2')) });
       } catch (e) {
         tried.push({ provider: p.id, model, error: String(e.message || e).slice(0, 180) });
         // model_not_found → try next model; other errors → also try next, then next provider
