@@ -255,14 +255,15 @@ $("pTypes").innerHTML=PT.map(([k,n])=>'<span class="chip'+(onT.has(k)?" on":"")+
 $("pTypes").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{c.classList.toggle("on");c.classList.contains("on")?onT.add(c.dataset.k):onT.delete(c.dataset.k)});
 let PAPER=null,TEACH=false;
 async function makePaper(variant){const x=ctx();if(!need(x,["s","ch"]))return msg("pMsg","Fill subject and chapter(s) above.","err");
-  const M=Math.max(5,Math.min(100,+$("pMarks").value||40)),types=PT.filter(t=>onT.has(t[0])).map(t=>t[1]+" (default "+t[2]+" mark"+(t[2]>1?"s":"")+")");
+  const M=Math.max(5,Math.min(100,+$("pMarks").value||40)),sel=PT.filter(t=>onT.has(t[0])),types=sel.map(t=>t[1]),bp=blueprint(sel,M);
   if(!types.length)return msg("pMsg","Pick at least one question type.","err");
   $("pGo").disabled=true;msg("pMsg","Setting your "+$("pType").value.toLowerCase()+"… (30–60 s)");
   const ask="Set a "+$("pType").value+" question paper. "+x.b+" "+x.c+" "+x.s+". Chapters: "+x.ch+". "+($("pTopics").value.trim()?"Only these topics: "+$("pTopics").value.trim()+". ":"Balance coverage across all listed chapters. ")
-   +"Maximum marks: EXACTLY "+M+". Duration: "+$("pTime").value+". Difficulty distribution: "+$("pDiff").value+" (L1 beginner, L2 intermediate, L3 advanced, L4 expert/HOTS). Question types to use: "+types.join(", ")+". "
+   +"Maximum marks: EXACTLY "+M+". Duration: "+$("pTime").value+". Difficulty distribution: "+$("pDiff").value+" (L1 beginner, L2 intermediate, L3 advanced, L4 expert/HOTS). Use EXACTLY this blueprint, one section per line, exact question count and marks (do not change it): "+bp.map((b,i)=>"Section "+String.fromCharCode(65+i)+": "+b.k+" question(s) of type "+b.n+", "+b.m+" mark(s) each").join("; ")+". "
    +"Follow the real "+x.b+" board paper format: sections A, B, C… grouped by marks, internal choice ('OR') for some long questions as the board does. "+(variant?"This is a NEW VARIANT — use completely different questions from usual ones (seed "+Date.now()%9973+"). ":"")
    +"The sum of all question marks MUST equal "+M+" exactly — count before answering. Return JSON {\"title\":\"\",\"instructions\":[\"6-8 official-style general instructions\"],\"sections\":[{\"name\":\"Section A\",\"note\":\"e.g. Q1–8 carry 1 mark each\",\"qs\":[{\"type\":\"\",\"level\":1-4,\"marks\":n,\"chapter\":\"\",\"q\":\"full question text (case-based: passage + (i)-(iv) with marks)\",\"opts\":[\"(a) ..\"] or [],\"or\":\"alternative question text if internal choice else empty\",\"ans\":\"model answer / correct option\",\"steps\":\"step-by-step solution\",\"scheme\":\"marking scheme with partial marks e.g. formula 1, substitution 1, answer with unit 1\",\"alt\":\"alternative acceptable answers\"}]}]}";
   try{let p=await ai([SYS(x.b),{role:"user",content:ask}],{mode:"paper",temperature:variant?0.7:0.35});
+    (p.sections||[]).forEach((s,i)=>{const b=bp[i];if(b){(s.qs||[]).forEach(q=>q.marks=b.m);s.note=s.note||("Q carry "+b.m+" mark"+(b.m>1?"s":"")+" each")}});
     let tot=sum(p);if(tot!==M){msg("pMsg","Balancing marks ("+tot+" → "+M+")…");
       try{const p2=await ai([SYS(x.b),{role:"user",content:"This paper totals "+tot+" marks but must total EXACTLY "+M+". Add, remove or re-mark questions to fix it, keep format and quality. Return the full corrected JSON in the same schema.\n"+JSON.stringify(p)}],{mode:"paper"});if(Math.abs(sum(p2)-M)<Math.abs(tot-M))p=p2;}catch(e){}}
     PAPER={x,p,M,type:$("pType").value,time:$("pTime").value};renderPaper();$("pTools").hidden=false;
@@ -270,6 +271,12 @@ async function makePaper(variant){const x=ctx();if(!need(x,["s","ch"]))return ms
     const h=store.get("papers",[]);h.push({when:Date.now(),title:p.title||PAPER.type,x,M});store.set("papers",h.slice(-100));
   }catch(e){msg("pMsg","Could not generate: "+e.message,"err");}
   $("pGo").disabled=false;}
+function blueprint(sel,M){const c=sel.map(t=>({n:t[1],m:t[2],k:0}));let tot=0;const share=M/c.length;
+  c.forEach(x=>{x.k=Math.max(1,Math.floor(share/x.m));tot+=x.k*x.m});
+  while(tot>M&&c.length){const x=c.filter(y=>y.k>1).sort((a,b)=>b.m-a.m)[0]||c.slice().sort((a,b)=>b.m-a.m)[0];x.k--;tot-=x.m;if(!x.k)c.splice(c.indexOf(x),1);}
+  while(tot<M){const g=M-tot,x=c.filter(y=>y.m<=g).sort((a,b)=>b.m-a.m)[0];if(!x)break;x.k++;tot+=x.m;}
+  if(tot<M){const one=c.find(y=>y.m===1);if(one)one.k+=M-tot;else c.push({n:"Very short answer",m:M-tot,k:1});}
+  return c.filter(x=>x.k>0).sort((a,b)=>a.m-b.m);}
 const sum=p=>(p.sections||[]).reduce((a,s)=>a+(s.qs||[]).reduce((b,q)=>b+(+q.marks||0),0),0);
 function renderPaper(){const {x,p,M,type,time}=PAPER;let n=0;
   let h='<div class="paper"><div class="ph"><div style="font-family:Arial;font-weight:800;letter-spacing:.08em;color:var(--navy)">KONGU BRILLIANCE TUITION CENTRE</div><div style="font-size:1.15em;font-weight:700">'+esc(p.title||type)+'</div><div>'+esc(x.b+" · "+x.c+" · "+x.s)+'</div>'+(TEACH?'<div style="color:#c2413c;font-family:Arial;font-weight:800">TEACHER VERSION — ANSWERS & MARKING SCHEME</div>':"")+'</div>'
