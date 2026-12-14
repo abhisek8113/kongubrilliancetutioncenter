@@ -300,7 +300,9 @@ let EX=null,TK=null;
 $("eGo").onclick=async()=>{const x=ctx();if(!need(x,["s","ch"]))return msg("eMsg","Fill subject and chapter(s) above.","err");
   $("eGo").disabled=true;msg("eMsg","Preparing your exam…");const N=+$("eN").value,sub=$("eSub").value==="1";
   try{const r=await ai([SYS(x.b),{role:"user",content:"Create an online exam: "+x.b+" "+x.c+" "+x.s+", chapters: "+x.ch+(x.tp?(", focus topic: "+x.tp):"")+". "+N+" questions, difficulty: "+$("eDiff").value+". "+(sub?"About 70% objective (MCQ, assertion-reason with the 4 standard options, true/false as 2 options) and 30% short-answer (2–3 marks).":"All objective (MCQ / assertion-reason / true-false).")+" Each objective question has exactly one correct option. Return JSON {\"qs\":[{\"kind\":\"obj|sub\",\"type\":\"\",\"level\":1-4,\"marks\":n,\"subtopic\":\"specific topic name\",\"q\":\"\",\"opts\":[\"..\"] (obj only, no a/b labels),\"correct\":index (obj),\"ans\":\"model answer\",\"explanation\":\"why\"}]}. Solve and verify each."}],{mode:"think"});
-    startExam({x,qs:(r.qs||[]).slice(0,N),min:+$("eMin").value});
+    let qs=r.qs||[];for(let tries=0;qs.length<N&&tries<3;tries++){msg("eMsg","Preparing your exam… ("+qs.length+"/"+N+" questions)");
+      try{const more=await ai([SYS(x.b),{role:"user",content:"Create "+(N-qs.length)+" MORE different exam questions (not repeating these: "+qs.map(q=>q.q).join(" | ").slice(0,1500)+") for "+x.b+" "+x.c+" "+x.s+", chapters: "+x.ch+". Same rules and the same JSON format {\"qs\":[...]} with kind, type, level, marks, subtopic, q, opts, correct, ans, explanation. Solve and verify each."}],{mode:"think"});qs=qs.concat(more.qs||[]);}catch(e){}}
+    startExam({x,qs:qs.slice(0,N),min:+$("eMin").value});
   }catch(e){msg("eMsg","Could not create exam: "+e.message,"err");}
   $("eGo").disabled=false;};
 function startExam({x,qs,min}){if(!qs.length)return msg("eMsg","No questions received — try again.","err");
