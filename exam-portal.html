@@ -227,7 +227,7 @@ const TABS={
 };
 let curTab=null;
 function buildTabs(){
-  const tabs=(TABS[ME.role]||TABS.student).concat(window.KBAccess?KBAccess.FEATURES.filter(([k])=>KBAccess.allowed(ME,k)):[]);const bar=$("tabbar");bar.innerHTML="";
+  const tabs=(TABS[ME.role]||TABS.student).filter(([k])=>k!=="users"||(window.KBAccess&&KBAccess.isOwner(ME.email))).concat(window.KBAccess?KBAccess.FEATURES.filter(([k])=>KBAccess.allowed(ME,k)):[]);const bar=$("tabbar");bar.innerHTML="";
   tabs.forEach(([k,l])=>{const b=document.createElement("button");b.innerHTML=l;b.onclick=()=>showTab(k);b.dataset.k=k;bar.appendChild(b);});
   showTab(tabs[0][0]);
 }
@@ -493,6 +493,7 @@ function vGenerate(v){ vPractice(v); }
 /* ---- ADMIN: users & roles ---- */
 async function vUsers(v){
   if(!HAS_DB){v.innerHTML='<div class="card muted">Connect the database.</div>';return;}
+  if(!KBAccess.isOwner(ME.email)){v.innerHTML='<div class="card"><h2>🔒 Owner only</h2><div class="muted">Only the owner can create users or change access.</div></div>';return;}
   const {data:users}=await sb.from("profiles").select("*").order("created_at");
   const evaluators=(users||[]).filter(u=>u.role==="evaluator"),students=(users||[]).filter(u=>u.role==="student");
   let h='<div class="card"><h2>➕ Create a new account</h2><div class="sub">You control who gets access. New users log in with the email &amp; temporary password you set here.</div>'
@@ -502,6 +503,7 @@ async function vUsers(v){
     +'<div><label>Temp password</label><input id="nu_pass" placeholder="min 6 chars"></div></div>'
     +'<div class="row"><div><label>Board (optional)</label><select id="nu_board"><option value=""></option>'+boardOptions('')+'</select></div>'
     +'<div><label>Class (optional)</label><input id="nu_class" placeholder="Class 9"></div></div>'
+    +'<label>Which tools should this user get? (required)</label><div id="nu_feats" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px">'+KBAccess.FEATURES.map(f=>'<label style="display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-transform:none;letter-spacing:0;font-weight:600"><input type="checkbox" style="width:auto" value="'+f[0]+'"'+(KBAccess.DEFAULTS.student.indexOf(f[0])>=0?' checked':'')+'> '+f[1]+'</label>').join('')+'</div>'
     +'<button class="btn" id="nu_go">Create account</button><div class="status" id="nu_s"></div></div>';
   h+='<div class="card"><h2>Users &amp; roles</h2><div class="sub">Change a role, or assign students to an evaluator.</div>'
     +'<table><tr><th>Name</th><th>Email/ID</th><th>Role</th></tr>'+(users||[]).map(u=>'<tr><td>'+esc(u.full_name||'')+'</td><td class="muted">'+esc(u.id).slice(0,8)+'…</td><td><select onchange="setRole(\''+u.id+'\',this.value)">'+["student","evaluator","admin"].map(r=>'<option'+(r===u.role?" selected":"")+'>'+r+'</option>').join("")+'</select></td></tr>').join("")+'</table></div>';
@@ -515,12 +517,14 @@ async function vUsers(v){
   $("nu_go").onclick=async()=>{
     const email=$("nu_email").value.trim(),pass=$("nu_pass").value,name=$("nu_name").value.trim(),role=$("nu_role").value;
     if(!email||pass.length<6)return setS("nu_s","Enter an email and a password of at least 6 characters.","err");
+    const feats=[...document.querySelectorAll('#nu_feats input:checked')].map(c=>c.value);
+    if(role!=="admin"&&!feats.length)return setS("nu_s","Tick at least one tool this user should get.","err");
     $("nu_go").disabled=true;setS("nu_s","Creating account…");
     try{const {data:{session}}=await sb.auth.getSession();
       const r=await fetch('/api/admin-create-user',{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({access_token:session.access_token,email,password:pass,full_name:name,role,board:$("nu_board").value,class:$("nu_class").value.trim()})});
+        body:JSON.stringify({access_token:session.access_token,email,password:pass,full_name:name,role,board:$("nu_board").value,class:$("nu_class").value.trim(),features:feats})});
       const j=await r.json();if(!r.ok)throw new Error(j.error||("error "+r.status));
-      setS("nu_s","✓ "+role+" account created for "+email+". Share the email + temp password with them.","ok");
+      setS("nu_s","✓ "+role+" account created for "+email+" with: "+(role==="admin"?"all tools":feats.join(", "))+". Share the email + temp password with them privately — it is not stored anywhere.","ok");
       $("nu_email").value="";$("nu_pass").value="";$("nu_name").value="";
       setTimeout(()=>vUsers($("views")),1200);
     }catch(e){setS("nu_s",e.message,"err");}$("nu_go").disabled=false;};
