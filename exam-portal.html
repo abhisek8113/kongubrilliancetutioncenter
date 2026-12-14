@@ -170,6 +170,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <!-- Supabase JS v2 (works on the live Vercel site; preview in chat may block it) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/assets/kb-access.js"></script>
 <script>
 /* ================== CONFIG — fill these in ================== */
 const CFG = window.KB_CONFIG || {
@@ -226,13 +227,15 @@ const TABS={
 };
 let curTab=null;
 function buildTabs(){
-  const tabs=TABS[ME.role]||TABS.student;const bar=$("tabbar");bar.innerHTML="";
+  const tabs=(TABS[ME.role]||TABS.student).concat(window.KBAccess?KBAccess.FEATURES.filter(([k])=>KBAccess.allowed(ME,k)):[]);const bar=$("tabbar");bar.innerHTML="";
   tabs.forEach(([k,l])=>{const b=document.createElement("button");b.innerHTML=l;b.onclick=()=>showTab(k);b.dataset.k=k;bar.appendChild(b);});
   showTab(tabs[0][0]);
 }
 function showTab(k){stopVoice();curTab=k;[...$("tabbar").children].forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));
   const v=$("views");v.innerHTML='<div class="card"><div class="muted">Loading…</div></div>';
-  ({practice:vPractice,adaptive:vAdaptive,me:vMe,grade:vGrade,students:vStudents,generate:vGenerate,users:vUsers,analytics:vAnalytics,tutor:vTutor,copilot:vCopilot,book:vBook}[k])(v);}
+  ({practice:vPractice,adaptive:vAdaptive,me:vMe,grade:vGrade,students:vStudents,generate:vGenerate,users:vUsers,analytics:vAnalytics,tutor:vTutor,copilot:vCopilot,book:vBook,learn:vFrame,qpaper:vFrame,oexam:vFrame,ldash:vFrame,studio:vFrame}[k])(v,k);}
+function vFrame(v,k){const src={learn:"/learn.html?embed=1&tab=learn",qpaper:"/learn.html?embed=1&tab=paper",oexam:"/learn.html?embed=1&tab=exam",ldash:"/learn.html?embed=1&tab=dash",studio:"/questionpapergenerator.html?embed=1"}[k];
+  v.innerHTML='<iframe src="'+src+'" title="'+k+'" style="width:100%;height:calc(100vh - 150px);min-height:640px;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';}
 
 /* ================== SHARED: generator + evaluator engines ================== */
 async function askAI(messages,{temperature=0.4,json=true}={}){
@@ -505,6 +508,7 @@ async function vUsers(v){
   h+='<div class="card"><h2>Assign students to an evaluator</h2><label>Evaluator</label><select id="asgEval">'+evaluators.map(e=>'<option value="'+e.id+'">'+esc(e.full_name||e.id)+'</option>').join("")+'</select>'
     +'<label>Student</label><select id="asgStudent">'+students.map(s=>'<option value="'+s.id+'">'+esc(s.full_name||s.id)+'</option>').join("")+'</select>'
     +'<button class="btn" id="asgBtn">Assign</button><div class="status" id="asgS"></div></div>';
+  h+=await renderAccess(users);
   v.innerHTML=h;
   $("asgBtn").onclick=async()=>{const e=$("asgEval").value,s=$("asgStudent").value;if(!e||!s)return;
     const {error}=await sb.from("assignments").upsert({evaluator_id:e,student_id:s});setS("asgS",error?error.message:"Assigned.",error?"err":"ok");};
@@ -522,6 +526,16 @@ async function vUsers(v){
     }catch(e){setS("nu_s",e.message,"err");}$("nu_go").disabled=false;};
 }
 window.setRole=async(id,role)=>{ await sb.from("profiles").update({role}).eq("id",id); };
+/* ---- ADMIN: tool access ---- */
+async function renderAccess(users){const F=KBAccess.FEATURES;
+  let h='<div class="card"><h2>🔑 Tool access</h2><div class="sub">Tick which tools each user can open. Admins always have everything. Click <b>Reset</b> to go back to the role defaults.</div><div style="overflow-x:auto"><table><tr><th>Name</th><th>Role</th>'+F.map(f=>'<th style="font-size:.8em">'+f[1]+'</th>').join('')+'<th></th></tr>';
+  (users||[]).forEach(u=>{const list=KBAccess.myList(u),adm=u.role==='admin';h+='<tr><td>'+esc(u.full_name||u.id.slice(0,8))+'</td><td class="muted">'+esc(u.role)+(Array.isArray(u.features)?'':' <span class="muted" style="font-size:.75em">(defaults)</span>')+'</td>'
+    +F.map(f=>'<td style="text-align:center"><input type="checkbox" style="width:auto" data-u="'+u.id+'" data-f="'+f[0]+'"'+(list.indexOf(f[0])>=0?' checked':'')+(adm?' disabled':'')+' onchange="saveAccess(\''+u.id+'\')"></td>').join('')
+    +'<td>'+(adm?'':'<button class="btn ghost" style="padding:4px 10px;font-size:.8em" onclick="resetAccess(\''+u.id+'\')">Reset</button>')+'</td></tr>';});
+  h+='</table></div><div class="status" id="accS"></div></div>';return h;}
+window.saveAccess=async(id)=>{const f=[...document.querySelectorAll('input[data-u="'+id+'"]')].filter(c=>c.checked).map(c=>c.dataset.f);
+  const {error}=await sb.from('profiles').update({features:f}).eq('id',id);setS('accS',error?('Could not save: '+error.message):'✓ Access saved.',error?'err':'ok');};
+window.resetAccess=async(id)=>{const {error}=await sb.from('profiles').update({features:null}).eq('id',id);setS('accS',error?('Could not reset: '+error.message):'✓ Back to role defaults.',error?'err':'ok');if(!error)setTimeout(()=>vUsers($('views')),600);};
 /* ---- ADMIN: analytics ---- */
 async function vAnalytics(v){
   if(!HAS_DB){v.innerHTML='<div class="card muted">Connect the database.</div>';return;}
