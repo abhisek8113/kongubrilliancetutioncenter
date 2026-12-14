@@ -581,8 +581,7 @@ async function submitRegistration() {
   const record = {
     id: 'STU_' + Date.now(),
     name, phone, std, board, school, native, batch, parent,
-    pass: passHash, pass_plain: pass,                  // V6: SHA-256 hashed
-    pass_plain: pass,                // Admin-visible plain password
+    pass: passHash, pass_plain: null,                  // passwords are stored only as a hash — never readable
     subjects,
     enrollMode: enrollMode,          // online / offline / home
     status: 'pending',               // V6: must be approved by admin
@@ -3646,7 +3645,7 @@ async function loadPasswordsView() {
             <div style="font-weight:700;color:#fff;font-size:13px;">${sanitize(s.name)}</div>
             <div style="font-size:11px;color:var(--muted);">📞 ${sanitize(s.phone||'—')} · ${sanitize(s.std||'—')} · ${sanitize(s.board||'—')}</div>
           </div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.3);border-radius:6px;padding:4px 10px;margin-bottom:6px;">${sanitize(s.pass_plain||s.passPlain||'(hashed - reset to view)')}</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.3);border-radius:6px;padding:4px 10px;margin-bottom:6px;">🔒 Hidden — use Reset Password</div>
           <button class="btn btn-ghost btn-sm" onclick="adminInitResetPassword('${s.id}','student','${sanitize(s.name).replace(/'/g,'')}')">🔑 Reset Password</button>
         </div>`).join('') : '<div style="color:var(--muted);font-size:13px;">No approved students yet.</div>'}
     </div>
@@ -4137,7 +4136,7 @@ async function loadPasswordsView(type) {
         <td><strong>${s.name}</strong></td>
         <td style="font-family:'JetBrains Mono',monospace;font-size:12px;">${s.phone}</td>
         <td>${s.std||'—'}</td>
-        <td><span class="pass-reveal" style="font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(245,200,66,0.1);padding:3px 8px;border-radius:6px;">${s.pass_plain || s.pass_plain || '—'}</span></td>
+        <td><span class="pass-reveal" style="font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(245,200,66,0.1);padding:3px 8px;border-radius:6px;">🔒 Hidden</span></td>
       </tr>`).join('')}
       </tbody>
     </table></div>`;
@@ -4151,7 +4150,7 @@ async function loadPasswordsView(type) {
         <td style="color:var(--muted);font-size:11px;">${i+1}</td>
         <td><strong>${t.name}</strong></td>
         <td style="font-size:12px;">${t.email}<br><span style="color:var(--muted);font-family:'JetBrains Mono',monospace;">${t.phone}</span></td>
-        <td><span class="pass-reveal" style="font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(245,200,66,0.1);padding:3px 8px;border-radius:6px;">${t.pass_plain || '—'}</span></td>
+        <td><span class="pass-reveal" style="font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(245,200,66,0.1);padding:3px 8px;border-radius:6px;">🔒 Hidden</span></td>
       </tr>`).join('')}
       </tbody>
     </table></div>`;
@@ -6763,7 +6762,7 @@ async function adminAddStudent() {
   const record = {
     id:'STU_'+Date.now(), name, phone, std, board, school, native, batch, parent,
     pass: passHash,
-    pass_plain: pass,
+    pass_plain: null,
     subjects,
     assignedTutorId, assignedTutorName,
     status: 'approved',     // admin-added = auto-approved
@@ -6807,7 +6806,7 @@ async function adminAddTutor() {
   const record = {
     id:'TUT_'+Date.now(), name, phone, email,
     pass: passHash,                  // V6: hashed
-    pass_plain: pass,                // Admin-visible plain password
+    pass_plain: null,                // Admin-visible plain password
     subjects, batches,
     status: 'active',
     base_salary: 18000,              // default — admin can change in salary section
