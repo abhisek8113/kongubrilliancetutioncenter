@@ -196,7 +196,7 @@ export default async function handler(req, res) {
           : await callOpenAI(p, key, model, messages, temperature, json);
         text = String(text).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
         if (!text) throw new Error(p.id + '/' + model + ' empty after reasoning');
-        return res.status(200).json({ text, provider: p.id, model, mode: mode || null, grounded: !!(ground && p.id === 'gemini' && model.startsWith('gemini-2')) });
+        return res.status(200).json({ text, provider: p.id, model, mode: mode || null, grounded: !!(ground && p.id === 'gemini' && model.startsWith('gemini-2')), ...(ground ? { tried } : {}) });
       } catch (e) {
         tried.push({ provider: p.id, model, error: String(e.message || e).slice(0, 180) });
         // model_not_found → try next model; other errors → also try next, then next provider
