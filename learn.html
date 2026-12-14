@@ -73,6 +73,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9d0ff;border-color:#
 @media(max-width:900px){.ctxc{grid-template-columns:1fr 1fr}.row,.exam{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}}
 @media print{.top,.hero,.ctx,.tabs,.noprint,.row>aside{display:none!important}.row{display:block}.card{border:none;padding:0}body{background:#fff}}
 </style>
+<script src="/assets/kb-access.js"></script>
+<script>KBAccess.gate(["learn","qpaper","oexam","ldash"]);</script>
 </head>
 <body>
 <div class="top"><div class="in"><a class="brand" href="/">KONGU <span>BRILLIANCE</span> · Learning Portal</a>
@@ -357,6 +359,13 @@ function renderDash(){const A=store.get("attempts",[]),L=store.get("learned",[])
   $("dHist").innerHTML=A.length?'<table style="width:100%;border-collapse:collapse;font-size:.9em"><tr style="background:var(--soft)"><td>Date</td><td>Class · Subject</td><td>Chapter</td><td>Score</td><td>Grade</td></tr>'+A.slice().reverse().map(a=>'<tr><td>'+new Date(a.when).toLocaleString()+'</td><td>'+esc(a.x.c+" · "+a.x.s)+'</td><td>'+esc(a.x.ch)+'</td><td>'+a.got+'/'+a.max+' ('+a.pct+'%)</td><td>'+grade(a.pct)+'</td></tr>').join("")+'</table>':'<div class="empty">No exams yet.</div>';}
 function practise(t){$("cTopic").value=t;$("eN").value="10";$("eDiff").value="Mixed L1–L4";go("exam");$("eSetup").hidden=false;$("eRes").hidden=true;$("eGo").click();}
 $("dClear").onclick=()=>{if($("dClear").dataset.arm){["attempts","learned","papers"].forEach(k=>store.set(k,[]));$("dClear").dataset.arm="";$("dClear").textContent="🗑 Clear my data";renderDash();}else{$("dClear").dataset.arm=1;$("dClear").textContent="Click again to confirm";}};
+/* ---------- portal embed + access ---------- */
+const QP=new URLSearchParams(location.search),TABMAP={learn:"learn",paper:"qpaper",exam:"oexam",dash:"ldash"};
+if(QP.get("embed")){document.querySelector(".top").hidden=true;document.querySelector(".hero").hidden=true;}
+function applyAccess(f){Object.entries(TABMAP).forEach(([t,k])=>{$("t-"+t).hidden=!f.includes(k)});
+  const want=QP.get("tab");const first=want&&f.includes(TABMAP[want])?want:Object.keys(TABMAP).find(t=>f.includes(TABMAP[t]));if(first)go(first);
+  if(QP.get("embed")&&want)document.querySelector(".tabs").hidden=true;}
+document.addEventListener("kb-access",e=>applyAccess(e.detail.features));if(window.KB_USER)applyAccess(KBAccess.myList(window.KB_USER));
 </script>
 </body>
 </html>
